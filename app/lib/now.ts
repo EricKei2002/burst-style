@@ -1,7 +1,7 @@
 import { NOW_CURATED_META, type NowCuratedId } from "./nowCurated";
 
 // GitHub の直近の公開リポジトリとコミットを取得する共有ロジック。
-// GET /api/now とトップページの「Now Building」セクションの両方から使う。
+// トップページの「Now Building」セクションで利用し、GET /api/now からも提供する。
 // fetch に next.revalidate を付けているため、同じURLへのリクエストは
 // Next のデータキャッシュで共有され、GitHub API への呼び出しは重複しない。
 
@@ -11,7 +11,7 @@ const REPO_LIMIT = 5;
 const COMMITS_PER_REPO = 3;
 const REQUEST_TIMEOUT_MS = 8000;
 
-export const NOW_REVALIDATE_SECONDS = 600;
+const NOW_REVALIDATE_SECONDS = 600;
 
 export type NowStatus = "ok" | "empty" | "error";
 
