@@ -2,7 +2,6 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  // 本番配信サイズを抑えてLighthouseの転送量指標を改善
   productionBrowserSourceMaps: false,
   experimental: {
     optimizePackageImports: ["react-icons", "three"],
@@ -31,12 +30,10 @@ const nextConfig: NextConfig = {
               "form-action 'self'",
             ].join("; "),
           },
-          // Best Practices改善: 強力なHSTSポリシー
           {
             key: "Strict-Transport-Security",
             value: "max-age=63072000; includeSubDomains; preload",
           },
-          // セキュリティヘッダー追加
           {
             key: "X-Content-Type-Options",
             value: "nosniff",
