@@ -1,6 +1,6 @@
-export type ContactLocale = "en" | "ja";
+type ContactLocale = "en" | "ja";
 
-export type ContactField = "name" | "email" | "message";
+type ContactField = "name" | "email" | "message";
 
 export const CONTACT_LIMITS = {
   nameMin: 1,
