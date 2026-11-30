@@ -7,7 +7,6 @@ import { notFound } from "next/navigation";
 import DecryptedText from "../../components/ui/DecryptedText";
 import ProjectDocs from "../../components/ui/ProjectDocs";
 import BackButton from "../../components/ui/BackButton";
-// ProjectIntroは"use client"のServer Componentから直接importできる
 import ProjectIntro from "../../components/visuals/ProjectIntro";
 import SontaShowcase from "../../components/visuals/SontaShowcase";
 import { buildSiteCopy } from "../../lib/siteCopy";

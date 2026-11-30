@@ -62,7 +62,6 @@ export default function Top() {
       if (active) setIntroDone(true);
     };
 
-    // 終了済み・演出なし（スマホ幅、視差効果を減らす設定、非表示の区画）なら一覧は空ですぐ解決する
     const animations = briefRef.current?.getAnimations({ subtree: true }) ?? [];
     Promise.all(animations.map((a) => a.finished)).then(finish, finish);
 
