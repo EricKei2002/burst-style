@@ -101,13 +101,12 @@ export default function Projects() {
             >
               {projectsData.map((raw, index) => {
                 const project = getLocalizedProject(raw, locale);
+                const no = String(index + 1).padStart(2, "0");
                 return (
                   <li key={project.slug}>
                     <button
                       type="button"
-                      aria-label={
-                        ja ? `${project.title}を開く` : `Open ${project.title}`
-                      }
+                      aria-label={copy.projects.padButton(no, project.title)}
                       onPointerEnter={() => {
                         preloadShaderTransition();
                         router.prefetch(`/projects/${project.slug}`);
@@ -122,7 +121,7 @@ export default function Projects() {
                       className="hangar-sign"
                     >
                       <span aria-hidden="true" className="hangar-sign__no">
-                        {String(index + 1).padStart(2, "0")}
+                        {no}
                       </span>
                       <span aria-hidden="true" className="hangar-sign__name">
                         {project.title}

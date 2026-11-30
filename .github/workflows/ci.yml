@@ -37,9 +37,10 @@ jobs:
       # WebGL が無効でもページが落ちないことを、ビルドした実物のブラウザで確かめる
       - run: npx playwright install --with-deps chromium
 
-      - name: Browser tests (no WebGL, hero intro)
+      - name: Browser tests (no WebGL, hero intro, label in name)
         run: |
           npm start &
           timeout 60 bash -c 'until curl -sf http://localhost:3000 >/dev/null; do sleep 1; done'
           npm run test:no-webgl
           npm run test:hero-intro
+          npm run test:label-in-name

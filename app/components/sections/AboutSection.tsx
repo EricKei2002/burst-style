@@ -184,7 +184,8 @@ function TimelineVideoCard({
             aria-label={copy.about.videoPlay(title)}
           >
             <span className="inline-flex items-center gap-2 rounded-full border border-[rgb(var(--planet-accent)/0.6)] bg-black/70 px-4 py-2 font-mono text-xs text-[rgb(var(--planet-accent))]">
-              ▶ Play Video
+              <span aria-hidden="true">▶</span>
+              Play Video
             </span>
           </button>
         </>
@@ -846,7 +847,6 @@ export default function AboutSection() {
               <button
                 type="button"
                 aria-pressed={!isProfessional}
-                aria-label={copy.about.switchGeekAria}
                 onClick={() => setIsProfessional(false)}
                 className={`px-4 py-1.5 rounded-full text-xs font-mono transition-colors duration-200 ${
                   !isProfessional
@@ -859,7 +859,6 @@ export default function AboutSection() {
               <button
                 type="button"
                 aria-pressed={isProfessional}
-                aria-label={copy.about.switchProAria}
                 onClick={() => setIsProfessional(true)}
                 className={`px-4 py-1.5 rounded-full text-xs font-mono transition-colors duration-200 ${
                   isProfessional

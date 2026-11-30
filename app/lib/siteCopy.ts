@@ -62,22 +62,28 @@ export function buildSiteCopy(locale: Locale) {
         en: "Burst Style, where design and engineering meet.",
         ja: "デザインと技術を融合した『Burst Style』の実践。",
       }),
+      // 看板に見えている「番号 題名」で読み上げ名を始める（WCAG 2.5.3 Label in Name）
+      padButton: (no: string, title: string) =>
+        pick(locale, {
+          en: `${no} ${title} (open)`,
+          ja: `${no} ${title}を開く`,
+        }),
     },
     demos: {
       csharp: {
         tabDesign: pick(locale, { en: "Design", ja: "デザイン" }),
         tabSource: pick(locale, { en: "Source", ja: "ソース" }),
         designTabAria: pick(locale, {
-          en: "Switch to calculator preview",
-          ja: "電卓プレビュー表示に切り替え",
+          en: "Design (switch to calculator preview)",
+          ja: "デザイン（電卓プレビューに切り替え）",
         }),
         sourceTabAria: pick(locale, {
-          en: "Switch to C# source view",
-          ja: "C#ソース表示に切り替え",
+          en: "Source (switch to C# source view)",
+          ja: "ソース（C#ソース表示に切り替え）",
         }),
         clearAria: pick(locale, {
-          en: "Clear calculation",
-          ja: "計算をクリア",
+          en: "C (clear calculation)",
+          ja: "C（計算をクリア）",
         }),
         divideAria: pick(locale, { en: "Divide", ja: "割り算" }),
         multiplyAria: pick(locale, { en: "Multiply", ja: "掛け算" }),
@@ -90,12 +96,12 @@ export function buildSiteCopy(locale: Locale) {
         tabPreview: pick(locale, { en: "Preview", ja: "プレビュー" }),
         tabCode: pick(locale, { en: "Code", ja: "コード" }),
         previewTabAria: pick(locale, {
-          en: "Switch to preview",
-          ja: "プレビュー表示に切り替え",
+          en: "Preview (switch to preview)",
+          ja: "プレビュー（プレビュー表示に切り替え）",
         }),
         codeTabAria: pick(locale, {
-          en: "Switch to code view",
-          ja: "コード表示に切り替え",
+          en: "Code (switch to code view)",
+          ja: "コード（コード表示に切り替え）",
         }),
         heading: pick(locale, {
           en: "Todo list with TypeScript",
@@ -117,8 +123,8 @@ export function buildSiteCopy(locale: Locale) {
           }),
         todoDeleteAria: (n: number) =>
           pick(locale, {
-            en: `Delete todo item ${n}`,
-            ja: `Todo ${n} を削除`,
+            en: `Del: delete todo item ${n}`,
+            ja: `消（Todo ${n} を削除）`,
           }),
       },
     },
@@ -162,14 +168,6 @@ export function buildSiteCopy(locale: Locale) {
         en: "Pro Mode",
         ja: "プロモード",
       }),
-      switchGeekAria: pick(locale, {
-        en: "Switch to Geek Mode",
-        ja: "ギークモードに切り替え",
-      }),
-      switchProAria: pick(locale, {
-        en: "Switch to Pro Mode",
-        ja: "プロモードに切り替え",
-      }),
       skillsHeading: pick(locale, { en: "Skills", ja: "スキル" }),
       skillsIntro: pick(locale, {
         en: "Grouped by how deeply I use them today.",
@@ -177,8 +175,8 @@ export function buildSiteCopy(locale: Locale) {
       }),
       videoPlay: (title: string) =>
         pick(locale, {
-          en: `Play video: ${title}`,
-          ja: `「${title}」の動画を再生`,
+          en: `Play Video: ${title}`,
+          ja: `Play Video:「${title}」`,
         }),
     },
     contact: {
