@@ -26,4 +26,25 @@ for (const locale of ["en", "ja"] as const) {
   );
 }
 
+// 見えている文字がある操作は、読み上げ名がその文字で始まる（WCAG 2.5.3 Label in Name）
+for (const locale of ["en", "ja"] as const) {
+  const { demos, about, projects } = buildSiteCopy(locale);
+  const pairs: [visible: string, name: string][] = [
+    [demos.csharp.tabDesign, demos.csharp.designTabAria],
+    [demos.csharp.tabSource, demos.csharp.sourceTabAria],
+    ["C", demos.csharp.clearAria],
+    [demos.todo.tabPreview, demos.todo.previewTabAria],
+    [demos.todo.tabCode, demos.todo.codeTabAria],
+    [demos.todo.delete, demos.todo.todoDeleteAria(1)],
+    ["Play Video", about.videoPlay("Title")],
+    ["01 Title", projects.padButton("01", "Title")],
+  ];
+  for (const [visible, name] of pairs) {
+    assert.ok(
+      name.startsWith(visible),
+      `${locale}: "${name}" starts with "${visible}"`,
+    );
+  }
+}
+
 console.log("siteCopy tests passed");

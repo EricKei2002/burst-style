@@ -28,7 +28,6 @@ export default function ProjectDocs({ documentation }: ProjectDocsProps) {
     <>
       <button
         type="button"
-        aria-label="システム構成図を拡大表示"
         aria-haspopup="dialog"
         aria-expanded={isExpanded}
         className="group w-full overflow-hidden rounded-[6px] border border-zinc-800 bg-[#0d1117] text-left transition-all hover:border-zinc-600"
