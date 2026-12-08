@@ -122,7 +122,7 @@ export default function Projects() {
                     >
                       <span aria-hidden="true" className="hangar-sign__no">
                         {no}
-                      </span>
+                      </span>{" "}
                       <span aria-hidden="true" className="hangar-sign__name">
                         {project.title}
                       </span>

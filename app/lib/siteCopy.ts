@@ -26,10 +26,11 @@ export function buildSiteCopy(locale: Locale) {
       /**
        * 短いラベルが元の語と違うタブの読み上げ名（WCAG 2.5.3 Label in Name）。
        * スマホで見える語（Work / Mail）で始め、PC で見える語（Projects / Contact）も含める
+       * 括弧で囲むと axe 4.14 以降は括弧内を読み上げ名の照合から外すため、括弧を使わない
        */
       tabName: {
-        projects: "Work (Projects)",
-        contact: "Mail (Contact)",
+        projects: "Work / Projects",
+        contact: "Mail / Contact",
       } as Partial<Record<"home" | "projects" | "about" | "contact", string>>,
     },
     hero: {

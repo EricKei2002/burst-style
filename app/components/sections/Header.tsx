@@ -37,7 +37,7 @@ export default function Header({
   // 現在地は塗りではなく、下の目盛り（.nav-tick）が滑って示す。文字は白く太くするだけ。
   // スマホの下部タブは 4 区画（320px で約 73px 幅）。12px で読めるよう、スマホだけ短いラベル
   // （copy.header.tabShort: /Work・/Mail など）を出し、PC は元のラベルのまま。読み上げ名は見えている文字から取り、
-  // 短いラベルが違う語になるタブ（/Work・/Mail）だけ copy.header.tabName（「Work (Projects)」など）を aria-label にする
+  // 短いラベルが違う語になるタブ（/Work・/Mail）だけ copy.header.tabName（「Work / Projects」など）を aria-label にする
   const linkClass =
     "relative inline-flex h-full w-full items-center justify-center whitespace-nowrap rounded-[3px] px-0.5 text-xs tracking-normal text-green-100 sm:px-1.5 sm:text-sm sm:tracking-wide transition-[color,scale] duration-150 ease-out hover:text-white focus-visible:text-white motion-safe:active:scale-[0.97] aria-[current=page]:font-semibold aria-[current=page]:text-white sm:h-auto sm:min-h-8 sm:w-auto";
 
