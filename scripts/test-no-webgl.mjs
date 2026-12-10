@@ -67,8 +67,15 @@ try {
       if (path === "/") {
         // 星空の Canvas が実際に WebGL を要求したことを確かめる
         await page.waitForFunction(() => window.__starCanvasTried);
+      } else {
+        // 惑星の背景レイヤーは動的読み込み。DOM に出るまで待つ
+        await page
+          .locator("[data-planet-backdrop]")
+          .first()
+          .waitFor({ state: "attached" });
       }
-      await page.waitForTimeout(2000);
+      // 見出しが見える（内容が読める）状態まで待つ。描画系の例外は pageerror で拾う
+      await page.locator("main h1:visible, main h2:visible").first().waitFor();
       await assertAlive(page, errors, label);
       await page.close();
       console.log(`ok ${label}`);
@@ -95,7 +102,12 @@ try {
     await assertAlive(page, errors, label);
     await page.goBack();
     await page.waitForURL((url) => url.pathname === "/");
-    await page.waitForTimeout(1000);
+    // 戻った先の背景レイヤー（星空 or 惑星）と見出しが出るまで待つ
+    await page
+      .locator(".star-bg, [data-planet-backdrop]")
+      .first()
+      .waitFor({ state: "attached" });
+    await page.locator("main h1:visible, main h2:visible").first().waitFor();
     await assertAlive(page, errors, `${label} (back)`);
     await page.close();
     console.log(`ok ${label}`);
