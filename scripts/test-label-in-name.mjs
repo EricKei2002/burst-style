@@ -57,6 +57,31 @@ function findMismatches() {
     .filter(({ visible, label }) => !normalize(label).includes(visible));
 }
 
+/**
+ * DOM（ノードの増減）が最後の変化から 250ms 静かになるまで待つ。最長 5 秒で打ち切る。
+ * 遅延読み込みされる部品の追加が止まる＝出し切った合図
+ */
+async function waitForDomQuiet(page) {
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        let quiet = setTimeout(done, 250);
+        const cap = setTimeout(done, 5000);
+        const observer = new MutationObserver(() => {
+          clearTimeout(quiet);
+          quiet = setTimeout(done, 250);
+        });
+        function done() {
+          observer.disconnect();
+          clearTimeout(quiet);
+          clearTimeout(cap);
+          resolve(undefined);
+        }
+        observer.observe(document.body, { childList: true, subtree: true });
+      }),
+  );
+}
+
 const browser = await chromium.launch({ args: ["--disable-3d-apis"] });
 const failures = new Set();
 let videoButtons = 0;
@@ -83,12 +108,33 @@ try {
           (value) => document.documentElement.lang === value,
           locale,
         );
-        // 画面内に入ってから読み込まれる部品（デモなど）を出し切る
+        // 画面内に入ってから読み込まれる部品（デモなど）を出し切る。
+        // 各ホイールは「スクロールが実際に進む or 下端に着く」まで待つ
         for (let step = 0; step < 40; step++) {
+          const before = await page.evaluate(() => window.scrollY);
           await page.mouse.wheel(0, viewport.height);
-          await page.waitForTimeout(50);
+          const moved = await page
+            .waitForFunction(
+              (y) =>
+                window.scrollY > y ||
+                window.scrollY + window.innerHeight >=
+                  document.documentElement.scrollHeight - 2,
+              before,
+              { timeout: 2000 },
+            )
+            .then(() => true)
+            .catch(() => false);
+          const atBottom = await page.evaluate(
+            () =>
+              window.scrollY + window.innerHeight >=
+              document.documentElement.scrollHeight - 2,
+          );
+          if (atBottom || !moved) break;
         }
-        await page.waitForTimeout(500);
+        // 出てきた部品の DOM 反映と読み込み（動的 import・画像）が終わるまで待つ
+        await waitForDomQuiet(page);
+        await page.waitForLoadState("networkidle");
+        await waitForDomQuiet(page);
         if (path === "/#about") {
           videoButtons += await page
             .locator("#about button", { hasText: "Play Video" })

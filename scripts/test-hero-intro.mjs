@@ -38,15 +38,17 @@ async function openFrozen() {
   return page;
 }
 
-async function waitShown(page, label) {
-  await page.waitForFunction(
-    () =>
-      [...document.querySelectorAll("#top dd:last-of-type > span")].every(
-        (span) => getComputedStyle(span).opacity === "1",
-      ),
-    undefined,
-    { timeout: 3000 },
+/** 概要の 2 行が両方とも見えている（opacity: 1）か */
+const briefShown = () => {
+  const spans = [...document.querySelectorAll("#top dd:last-of-type > span")];
+  return (
+    spans.length === 2 &&
+    spans.every((span) => getComputedStyle(span).opacity === "1")
   );
+};
+
+async function waitShown(page, label) {
+  await page.waitForFunction(briefShown, undefined, { timeout: 3000 });
   console.log(`ok ${label}`);
 }
 
@@ -74,6 +76,26 @@ try {
     ["mobile width", { viewport: MOBILE }],
   ]) {
     const page = await open(options);
+    // 「演出なし」＝概要にアニメが一度も乗らず最初から見えていること。
+    // 読み込み直後は水和・スタイル適用が間に合わないことがあるため、
+    // span が 2 つそろって opacity 1 かつアニメ無しになるまでポーリングしてから読む
+    await page.waitForFunction(
+      () => {
+        const spans = [
+          ...document.querySelectorAll("#top dd:last-of-type > span"),
+        ];
+        return (
+          spans.length === 2 &&
+          spans.every(
+            (span) =>
+              getComputedStyle(span).opacity === "1" &&
+              span.getAnimations().length === 0,
+          )
+        );
+      },
+      undefined,
+      { timeout: 3000 },
+    );
     assert.deepEqual(await opacities(page), [1, 1], `${label}: no intro`);
     console.log(`ok no intro: ${label}`);
     await page.close();
