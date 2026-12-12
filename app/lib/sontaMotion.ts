@@ -63,13 +63,13 @@ export const SWING_PERIOD_S = 8;
 export const POINTER_YAW_CAP = 18 * DEG;
 export const POINTER_PITCH_CAP = 10 * DEG;
 /** 頭はポインターの方へ、体の向きにさらにこの割合だけ多く向く */
-export const HEAD_FOLLOW_RATIO = 0.45;
+const HEAD_FOLLOW_RATIO = 0.45;
 /** 最後の入力からこの秒数たつか、ポインターが外へ出たら、自動のスイングへ戻る */
 export const POINTER_IDLE_S = 2.5;
 /** 減衰の速さ（1/秒。大きいほど速く追う）。フレームレートによらない指数の減衰 */
-export const POINTER_LAMBDA = 6;
-export const FOLLOW_IN_LAMBDA = 4;
-export const FOLLOW_OUT_LAMBDA = 1.6;
+const POINTER_LAMBDA = 6;
+const FOLLOW_IN_LAMBDA = 4;
+const FOLLOW_OUT_LAMBDA = 1.6;
 /** 追従中はスイングをこの割合まで弱める（追従の向きを読みやすくする） */
 const SWING_WHILE_FOLLOW = 0.35;
 
@@ -231,12 +231,12 @@ export const THUMBS_ARM_GAIN: Readonly<Record<string, number>> = {
   Thumb_R: 1.5,
 };
 /** ぴょんと跳ねる高さ（モデルの高さ 1.22 に対して） */
-export const THUMBS_HOP = 0.07;
+const THUMBS_HOP = 0.07;
 /** 体をカメラの方へひねる角度（基本の向き 27° → 正面寄りへ） */
-export const THUMBS_TWIST = -12 * DEG;
+const THUMBS_TWIST = -12 * DEG;
 /** 頭をかしげる角度・うなずく角度 */
-export const THUMBS_HEAD_ROLL = 9 * DEG;
-export const THUMBS_HEAD_NOD = 5 * DEG;
+const THUMBS_HEAD_ROLL = 9 * DEG;
+const THUMBS_HEAD_NOD = 5 * DEG;
 
 export type ThumbsUpEnvelope = {
   /** 0..1。腕を上げてから下ろすまでの効き */
