@@ -47,10 +47,6 @@ const textOfInitial = (
 // Also list files on disk
 import { readdir } from "node:fs/promises";
 import { readFile } from "node:fs/promises";
-const chunksDir = new URL(
-  "../../../.next/static/chunks",
-  import.meta.url,
-).pathname;
 // script lives in scripts/, repo root is parent
 import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
