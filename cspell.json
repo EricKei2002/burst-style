@@ -2,6 +2,14 @@
   "version": "0.2",
   "language": "en",
   "ignorePaths": [".cursor/**", "scripts/blender/*.py"],
+  "dictionaryDefinitions": [
+    {
+      "name": "project-words",
+      "path": "./.cspell/project-words.txt",
+      "addWords": true
+    }
+  ],
+  "dictionaries": ["project-words"],
   "words": [
     "GSAP",
     "gsap",

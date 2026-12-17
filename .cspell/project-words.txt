@@ -1,0 +1,75 @@
+# Project dictionary for cspell (case-insensitive).
+# Add only proper nouns and technical terms here; fix real typos in the source.
+
+# Services, products, organizations
+Archify
+Consolas
+devicon
+gilbarbara
+JPCERT
+liveai
+Meteo
+NOAA
+svgl
+Wantedly
+
+# Reference sites and people named in docs/ notes
+astrodither
+aurelienvigne
+cowboyspace
+dwaynekoh
+endo
+fontinlogo
+gregorcollienne
+harryjatkins
+iconicllc
+introvigne
+jesperlandberg
+landdding
+lempens
+longhoang
+lusion
+minh
+motionsites
+robertborghesi
+sebastien
+thibault
+toshihito
+weisdevice
+
+# Local identifiers and paths
+Celestials
+erickei
+Nextdotjs
+Nodedotjs
+srcs
+Githubactions
+Threedotjs
+VIEWPORTS
+
+# Web platform, CSS, HTTP
+lede
+navigations
+networkidle
+nosniff
+nums
+opengraph
+palt
+pointerdown
+SAMEORIGIN
+touchstart
+webgl
+webglcontextlost
+wght
+
+# Graphics, 3D, astronomy
+fract
+frameloop
+gltf
+glsl
+gmst
+lerp
+luma
+metalness
+precip
+vnoise
