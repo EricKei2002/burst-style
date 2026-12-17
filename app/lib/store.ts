@@ -37,7 +37,7 @@ export const useTransitionStore = create<TransitionState>((set) => ({
 }));
 
 /** クリック時点で未準備なら、この時間まで読み込み完了を待つ */
-export const SHADER_READY_WAIT_MS = 1000;
+const SHADER_READY_WAIT_MS = 1000;
 
 /**
  * shaderReady になるまで待つ。timeout 後は現在値を返す。
