@@ -3,7 +3,8 @@ import { writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const BASE = process.env.BASE_URL || "http://127.0.0.1:5197";
-const OUT = process.env.OUT || "/Users/erickei/burst-3d-rebuild-shots/js-sizes.json";
+const OUT =
+  process.env.OUT || "/Users/erickei/burst-3d-rebuild-shots/js-sizes.json";
 
 function kiB(n) {
   return +(n / 1024).toFixed(2);
@@ -60,10 +61,12 @@ for (const f of jsFiles) {
   const gz = gzipSync(buf, { level: 9 });
   const text = buf.toString("utf8");
   const markers = [];
-  if (/WebGLRenderer|THREE|from ['"]three['"]/.test(text) || /createShaderWarpOverlay|MeshPhysicalMaterial|RoomEnvironment/.test(text))
+  if (
+    /WebGLRenderer|THREE|from ['"]three['"]/.test(text) ||
+    /createShaderWarpOverlay|MeshPhysicalMaterial|RoomEnvironment/.test(text)
+  )
     markers.push("three-ish");
-  if (/createShaderWarpOverlayAsync/.test(text))
-    markers.push("warp");
+  if (/createShaderWarpOverlayAsync/.test(text)) markers.push("warp");
   if (/FrameSlicer|requestIdleCallback/.test(text) && /shipPrep/.test(text))
     markers.push("transition-wrapper");
   all.push({
@@ -77,7 +80,9 @@ for (const f of jsFiles) {
 }
 
 const initialSet = new Set(unique.map((s) => path.basename(s.split("?")[0])));
-const initialFiles = all.filter((f) => initialSet.has(f.file) || unique.some((s) => s.includes(f.file)));
+const initialFiles = all.filter(
+  (f) => initialSet.has(f.file) || unique.some((s) => s.includes(f.file)),
+);
 const lazy3d = all.filter((f) => f.markers.length && !initialFiles.includes(f));
 
 const sum = (arr, key) => arr.reduce((a, x) => a + x[key], 0);
