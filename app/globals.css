@@ -495,15 +495,15 @@ html {
   --planet-accent: 165 180 252;
   --planet-accent-2: 196 181 253;
 }
-.instrument-panel {
+/* 見出しや本文のまとまり。カードの背景・枠・角丸・影は敷かず、宇宙や惑星の背景に文字を直接載せる。
+   明るい惑星の上でも読めるよう、文字の影だけ落とす */
+.instrument-panel,
+.text-on-sky,
+.hero-greeting {
   position: relative;
-  border: 1px solid rgb(255 255 255 / 0.12);
-  border-radius: 6px;
-  /* 惑星の空や後ろの作品サムネイルが透けないよう、下部タブと同じ完全な不透明にする */
-  background: rgb(7 7 11);
-  box-shadow:
-    inset 2px 0 0 rgb(var(--planet-accent) / 0.85),
-    0 1px 0 rgb(255 255 255 / 0.04) inset;
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.85),
+    0 0 18px rgb(0 0 0 / 0.65);
 }
 .instrument-label {
   font-family: var(--font-mono);
@@ -645,13 +645,6 @@ html {
     opacity: 0;
   }
 }
-/* ホームの挨拶はカードを敷かず星空に直接載せる。明るい星や惑星の上でも読めるよう影だけ落とす */
-.hero-greeting {
-  text-shadow:
-    0 1px 2px rgb(0 0 0 / 0.8),
-    0 0 24px rgb(0 0 0 / 0.6);
-}
-
 /* ナビの現在地：塗りではなく、目盛りが滑る。幅は 1px の線を scaleX で伸ばす */
 .nav-tick {
   position: absolute;

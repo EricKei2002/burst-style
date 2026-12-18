@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <section className="relative flex min-h-screen items-center justify-center px-6">
-      <div className="w-full max-w-xl rounded-[6px] border border-white/12 bg-[rgb(7_7_11/0.94)] p-8 font-mono sm:p-10">
+      <div className="text-on-sky w-full max-w-xl p-8 font-mono sm:p-10">
         <p className="mb-6 flex items-center gap-2 text-xs tracking-wider text-[rgb(var(--planet-accent))] uppercase">
           <span className="h-px w-8 bg-current" />
           Error 404

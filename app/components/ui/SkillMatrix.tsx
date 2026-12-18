@@ -29,10 +29,7 @@ export default function SkillMatrix({
 
       <div className="grid gap-6 md:grid-cols-3">
         {skillGroups.map((group) => (
-          <div
-            key={group.id}
-            className="rounded-md border border-zinc-800 bg-zinc-950 p-5"
-          >
+          <div key={group.id} className="py-2">
             <div className="mb-1 flex items-center justify-between gap-4">
               <h4
                 className={`font-mono text-sm tracking-wider uppercase transition-colors duration-300 ${accentText}`}
