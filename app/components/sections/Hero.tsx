@@ -83,10 +83,7 @@ export default function Top() {
               skillsVisible ? "opacity-100" : "opacity-0"
             }`}
           >
-            <span
-              data-sonta-avoid=""
-              className="rounded-[3px] border border-white/15 bg-[rgb(7_7_11/0.95)] px-2.5 py-1"
-            >
+            <span data-sonta-avoid="" className="hero-greeting">
               <span className="text-[rgb(var(--planet-accent))]">&gt;</span> My
               Skills
             </span>

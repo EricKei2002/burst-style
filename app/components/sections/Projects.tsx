@@ -179,10 +179,10 @@ export default function Projects() {
                     e.preventDefault();
                     handleNavigation(`/projects/${project.slug}`);
                   }}
-                  className="project-card group relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-[6px] border border-white/12 bg-[rgb(7_7_11/0.96)] text-left transition-[border-color,scale] duration-200 ease-out hover:border-[rgb(var(--planet-accent)/0.7)] motion-safe:active:scale-[0.99]"
+                  className="project-card group relative flex h-full w-full cursor-pointer flex-col text-left transition-[scale] duration-200 ease-out motion-safe:active:scale-[0.99]"
                 >
                   {/* 画像コンテナ */}
-                  <div className="relative aspect-video w-full overflow-hidden bg-zinc-800">
+                  <div className="relative aspect-video w-full overflow-hidden rounded-[6px] bg-zinc-800">
                     <div className="absolute inset-0 z-10 bg-zinc-950/25 transition-opacity duration-200 ease-out group-hover:opacity-0" />
                     <Image
                       src={project.image}
@@ -199,7 +199,7 @@ export default function Projects() {
                   </div>
 
                   {/* コンテンツ */}
-                  <div className="flex flex-1 flex-col justify-between p-6 sm:p-8">
+                  <div className="flex flex-1 flex-col justify-between pt-5 pb-2 sm:pt-6">
                     <div>
                       <div className="flex items-baseline justify-between gap-4">
                         <h3 className="font-sans text-xl font-bold tracking-tight text-white sm:text-2xl">
