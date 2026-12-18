@@ -33,27 +33,6 @@ export function buildSiteCopy(locale: Locale) {
         contact: "Mail / Contact",
       } as Partial<Record<"home" | "projects" | "about" | "contact", string>>,
     },
-    hero: {
-      establishing: "> ESTABLISHING CONNECTION...",
-      question: pick(locale, {
-        en: "> What is Burst Style ?",
-        ja: "> Burst Style とは？",
-      }),
-      enterAria: pick(locale, {
-        en: "Show details",
-        ja: "詳細を表示する",
-      }),
-      tagline1: pick(locale, {
-        en: '"Burst Style": creativity that explodes into unfamiliar, memorable experiences.',
-        ja: "「Burst Style」\u00a0—\u00a0創造性を爆発させ、未知の体験を形にする。",
-      }),
-      // tagline1 と tagline2 の間。スマホでは改行が無いので、英語だけ空白でつなぐ（和文の句点の後には空けない）
-      taglineSeparator: pick(locale, { en: " ", ja: "" }),
-      tagline2: pick(locale, {
-        en: "As a web engineer, I ship value that breaks the usual frame, with passion as the engine.",
-        ja: "Webエンジニアとしての情熱を原動力に、既存の枠を打ち破る新しい価値を実装します。",
-      }),
-    },
     projects: {
       introLine1: pick(locale, {
         en: "Breaking defaults to build memorable experiences.",
