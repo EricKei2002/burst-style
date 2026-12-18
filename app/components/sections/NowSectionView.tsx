@@ -73,7 +73,7 @@ export default function NowSectionView({
             return (
               <li
                 key={item.id}
-                className="flex min-w-0 flex-col gap-3 rounded-[6px] border border-white/12 bg-[rgb(7_7_11/0.95)] p-6 transition-colors duration-150 hover:border-[rgb(var(--planet-accent)/0.6)]"
+                className="text-on-sky flex min-w-0 flex-col gap-3 py-2"
               >
                 <div className="flex items-center justify-between gap-3">
                   {item.href ? (
