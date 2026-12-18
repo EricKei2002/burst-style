@@ -238,6 +238,7 @@ export const ABOUT_TIMELINE_GEEK_EN: GeekEnglishBlock[] = [
         text: "Spec: “curiosity” consumes memory, but paying it down across work and side projects.",
       },
     ],
+    // cspell:ignore collabs -- intentional casual wording, not a typo
     footer:
       "For collabs or a quick ping, reach me via Contact, same as always.",
   },
