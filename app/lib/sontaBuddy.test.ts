@@ -3,6 +3,8 @@ import {
   actionForGesture,
   BUDDY_ACTION_S,
   BUDDY_FEET_PAD,
+  BUDDY_REACH_TOP,
+  BUDDY_REACH_X,
   BUDDY_REST,
   buddyActionPose,
   clampFeet,
@@ -184,7 +186,7 @@ function testSpots() {
   const gap = 8;
   // 中央に本文、下に横長のナビ
   const obstacles: Rect[] = [
-    { left: 200, top: 100, right: 800, bottom: 700 },
+    { left: 300, top: 100, right: 700, bottom: 700 },
     { left: 0, top: 760, right: 1000, bottom: 800 },
   ];
   const spots = buddySpots(vp, obstacles, h, gap);
@@ -208,20 +210,20 @@ function testSpots() {
 
   // 最初は下・右寄り
   const home = homeSpot(spots);
-  assert.ok(home && home.x > 800);
+  assert.ok(home && home.x > 700);
   // 本文をまたいで左右の余白を行き来しない
-  const left = { x: 100, y: 600 };
-  const right = { x: 900, y: 600 };
+  const left = { x: 150, y: 600 };
+  const right = { x: 850, y: 600 };
   assert.equal(pathIsClear(left, right, h, vp, obstacles, gap), false);
   assert.equal(
-    pathIsClear({ x: 900, y: 300 }, right, h, vp, obstacles, gap),
+    pathIsClear({ x: 850, y: 300 }, right, h, vp, obstacles, gap),
     true,
   );
   for (let i = 0; i < 20; i++) {
     const r = Math.random;
     const target = pickWalkTarget(right, spots, h, vp, obstacles, gap, r);
     if (target) {
-      assert.ok(target.x > 800, "stays on the right side");
+      assert.ok(target.x > 700, "stays on the right side");
       assert.ok(pathIsClear(right, target, h, vp, obstacles, gap));
     }
   }
@@ -251,10 +253,12 @@ function testFeetStayOnScreen() {
   }
   // 運んで画面の外へ出しても、画面の中に戻る
   const c = clampFeet({ x: -50, y: 2000 }, h, vp);
-  assert.ok(c.x >= h * 0.55);
+  assert.ok(c.x >= h * BUDDY_REACH_X);
   assert.ok(c.y <= vp.height - h * BUDDY_FEET_PAD);
   const top = clampFeet({ x: 9999, y: -10 }, h, vp);
-  assert.ok(top.x <= vp.width - h * 0.55 && top.y >= h * 1.05);
+  assert.ok(
+    top.x <= vp.width - h * BUDDY_REACH_X && top.y >= h * BUDDY_REACH_TOP,
+  );
   const nan = clampFeet({ x: NaN, y: NaN }, h, vp);
   assert.ok(Number.isFinite(nan.x) && Number.isFinite(nan.y));
 }

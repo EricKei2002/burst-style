@@ -22,6 +22,7 @@ import {
   buddyActionPose,
   buddyModelHeight,
   buddySleepPose,
+  BUDDY_REACH_TOP,
   buddySpots,
   clampFeet,
   classifyRelease,
@@ -53,7 +54,7 @@ import { createSontaRig, trackPointer, type SontaRig } from "./sontaRig";
  * 描画範囲（モデルの単位。足元 y=0、高さ 1.22）。跳ねる・宙返り・腕を上げる分だけ上に余白をとる。
  * 横は腕を広げた幅と、回転したときの奥行き
  */
-const FRAME = { left: -1.3, right: 1.3, bottom: -0.12, top: 2.5 };
+const FRAME = { left: -1.55, right: 1.55, bottom: -0.12, top: 2.5 };
 const FRAME_W = FRAME.right - FRAME.left;
 const FRAME_H = FRAME.top - FRAME.bottom;
 /** 体の中心（宙返り・回転の支点） */
@@ -76,6 +77,8 @@ const DRAG_PITCH_MAX = 0.55;
 const ARM_CLIP_SPEED = 0.55;
 /** 腕の角度が目標へ近づく速さ（1/秒）。大きく速い振りをなめらかに丸める */
 const ARM_FOLLOW = 7;
+/** 頭の上の記号の下端を、画面の上端から最低これだけ下に置く（記号の高さ＋余白、CSS px） */
+const GLYPH_TOP_PX = 30;
 /** 置いてから、ふさがれた場所を離れるまでの猶予（ms） */
 const DROP_HOLD_MS = 2500;
 /** ドラッグを離してから正面へ戻り始めるまで（秒） */
@@ -300,18 +303,45 @@ function liftBone(bone: Object3D | null, root: Object3D, dy: number) {
   bone.position.add(vAxis);
 }
 
-const vShoulder = new Vector3();
-const vHand = new Vector3();
+const vBase = new Vector3();
+const vTip = new Vector3();
 const vFrom = new Vector3();
 const vTo = new Vector3();
 const qAim = new Quaternion();
 /** 上げ始めの角度。ここまでに、アニメーションの腕の向きから目標の向きへ移し切る */
 const ARM_BLEND = 0.6;
+/** 腕を上げる上限（真上まで上げると、長い右腕が頭に重なる） */
+const ARM_MAX = 140 * (Math.PI / 180);
+/** 腕を上げたとき、前腕を上腕よりどれだけ上へ向けるか（肘で上へ曲げ、手を顔の前ではなく外の上へ） */
+const ELBOW_UP = 40 * (Math.PI / 180);
+/** 腕を体の前へ出す量（体に埋まらない程度） */
+const ARM_FORWARD = 0.15;
+/** 前腕の振りの上限（肘がねじれて見えない範囲） */
+const WIGGLE_MAX = 0.35;
+
+/** モデルの空間で、base→tip の向き（単位ベクトル）を out に入れる */
+function boneDir(base: Object3D, tip: Object3D, root: Object3D, out: Vector3) {
+  root.worldToLocal(base.getWorldPosition(vBase));
+  root.worldToLocal(tip.getWorldPosition(vTip));
+  return out.subVectors(vTip, vBase).normalize();
+}
+
+/** bone を回して、モデルの空間での向き from を to へ向ける */
+function aimBone(bone: Object3D, root: Object3D, from: Vector3, to: Vector3) {
+  if (!bone.parent) return;
+  qAim.setFromUnitVectors(from, to);
+  quatInRoot(bone.parent, root, qParent);
+  qTmp.copy(qParent).invert().multiply(qAim).multiply(qParent);
+  bone.quaternion.premultiply(qTmp);
+  bone.updateWorldMatrix(false, true);
+}
 
 /**
- * 腕を上げる（angle＝0 でアニメーションのまま、π/2＝真横、π＝真上）。wiggle は前腕の振り。
- * GLB の腕は左右で曲がり方が違う（右はサムズアップで肘が前へ曲がる）ので、骨ごとに角度を足すと
- * 左右で上がり方がずれる。肩→手の向きをモデルの空間で目標へ向けて、どちらの腕も同じ角度に上げる
+ * 腕を上げる（angle＝0 でアニメーションのまま、π/2＝真横、上限 ARM_MAX）。wiggle は前腕の振り。
+ * GLB の腕は左右で長さも曲がり方も違う（右はサムズアップの腕で、前腕が長く肘が胸の前へ曲がる）。
+ * 骨ごとに角度を足すと左右で上がり方がずれ、肘も折れる。肩ごと回すと右手が顔に重なる。そこで
+ * 1) 上腕（肩→肘）をモデルの空間で「真下から外へ angle 開いた向き」へ向け、
+ * 2) 前腕は上腕より少し上（外の上）へ向ける。肘は上へ曲がるだけなので逆には曲がらない
  */
 function raiseArm(
   upper: Object3D | null,
@@ -319,27 +349,40 @@ function raiseArm(
   hand: Object3D | null,
   root: Object3D,
   side: number,
-  angle: number,
-  wiggle: number,
+  rawAngle: number,
+  rawWiggle: number,
 ) {
-  if (upper?.parent && hand && angle > 1e-3) {
+  // GLB のクリップは前腕を動かさない。毎フレーム元の曲げに戻さないと、回転が溜まって肘がねじれる
+  if (fore) {
+    const rest = ((fore.userData.restQuaternion as Quaternion | undefined) ??=
+      fore.quaternion.clone());
+    fore.quaternion.copy(rest);
+  }
+  const angle = Math.min(Math.max(rawAngle, 0), ARM_MAX);
+  const wiggle = Math.min(Math.max(rawWiggle, -WIGGLE_MAX), WIGGLE_MAX);
+  if (upper?.parent && fore && hand && angle > 1e-3) {
+    const w = Math.min(1, angle / ARM_BLEND);
     upper.updateWorldMatrix(true, true);
-    root.worldToLocal(upper.getWorldPosition(vShoulder));
-    root.worldToLocal(hand.getWorldPosition(vHand));
-    vFrom.subVectors(vHand, vShoulder).normalize();
-    // 体の正面の面で、真下から外へ angle だけ開いた向き（体に埋まらないよう少し前へ）
+    boneDir(upper, fore, root, vFrom);
     vTo
-      .set(side * Math.sin(angle), -Math.cos(angle), 0.3)
+      .set(side * Math.sin(angle), -Math.cos(angle), ARM_FORWARD)
       .normalize()
       .sub(vFrom)
-      .multiplyScalar(Math.min(1, angle / ARM_BLEND))
+      .multiplyScalar(w)
       .add(vFrom)
       .normalize();
-    qAim.setFromUnitVectors(vFrom, vTo);
-    // モデルの空間の回転を、親ボーンの空間へ直して掛ける
-    quatInRoot(upper.parent, root, qParent);
-    qTmp.copy(qParent).invert().multiply(qAim).multiply(qParent);
-    upper.quaternion.premultiply(qTmp);
+    aimBone(upper, root, vFrom, vTo);
+    // 前腕：上腕より ELBOW_UP だけ外の上へ向ける（真上で止める）
+    boneDir(fore, hand, root, vFrom);
+    const foreAngle = Math.min(angle + ELBOW_UP, Math.PI);
+    vTo
+      .set(side * Math.sin(foreAngle), -Math.cos(foreAngle), ARM_FORWARD)
+      .normalize()
+      .sub(vFrom)
+      .multiplyScalar(w)
+      .add(vFrom)
+      .normalize();
+    aimBone(fore, root, vFrom, vTo);
   }
   turnBone(fore, root, AXIS_Z, side * wiggle);
 }
@@ -702,7 +745,13 @@ function BuddyActor({
     // 足元を支点に：跳ねる・ふわふわ・お辞儀・左右の傾き・伸び縮み
     const squash = pose.squashY;
     const side = 1 / Math.sqrt(Math.max(0.5, squash));
-    base.position.set(0, pose.hop + floatY + (walk?.bob ?? 0), 0);
+    // 画面の上端が近いときは跳ねる高さを抑え、上げた手の先が画面の外へ出ないようにする
+    const pxPerUnit = (h * ctl.liveZoom) / SONTA_MODEL_HEIGHT;
+    const headroom =
+      ctl.feet.y / Math.max(1e-3, pxPerUnit) -
+      BUDDY_REACH_TOP * SONTA_MODEL_HEIGHT;
+    const hop = Math.min(pose.hop, Math.max(0, headroom));
+    base.position.set(0, hop + floatY + (walk?.bob ?? 0), 0);
     base.rotation.set(pose.lean, 0, pose.roll + (walk?.roll ?? 0));
     base.scale.set(side, squash, side);
     // 体の中心を支点に：宙返り・回転・ドラッグ
@@ -845,7 +894,10 @@ function BuddyActor({
       }
       if (g) {
         const gx = ((minX + maxX) / 2 - FRAME.left) * k;
-        const gy = (FRAME.top - maxY) * k;
+        // 画面の上端が近いときは、記号を頭に重ねてでも画面の内側に出す（box は足元を中心に scale される）
+        const oy = FRAME.top * k;
+        const minGy = oy + (GLYPH_TOP_PX - L.top - oy) / scale;
+        const gy = Math.max((FRAME.top - maxY) * k, minGy);
         glyphEl.style.transform = `translate(${gx.toFixed(1)}px,${gy.toFixed(1)}px) translate(-50%,-100%)`;
       }
     }

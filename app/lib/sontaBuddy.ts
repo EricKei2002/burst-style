@@ -442,10 +442,10 @@ export function clampFeet(
   h: number,
   viewport: Viewport,
 ): FeetPoint {
-  const halfW = h * 0.55;
+  const halfW = h * BUDDY_REACH_X;
   const minX = Math.min(halfW, viewport.width / 2);
   const maxX = Math.max(viewport.width - halfW, minX);
-  const minY = Math.min(h * 1.05, viewport.height);
+  const minY = Math.min(h * BUDDY_REACH_TOP, viewport.height);
   const maxY = Math.max(viewport.height - h * BUDDY_FEET_PAD, minY);
   const x = Number.isFinite(feet.x) ? feet.x : viewport.width / 2;
   const y = Number.isFinite(feet.y) ? feet.y : viewport.height / 2;
@@ -481,6 +481,10 @@ export function buddyModelHeight(vw: number, vh: number): number {
  * （ブラウザのツールバー・ドックなど）で足が切れないように、画面の端・障害物から離す
  */
 export const BUDDY_FEET_PAD = 0.15;
+/** 腕を広げたときの横の届き（体の中心から、高さの何倍）。画面の端で手が切れないように空ける */
+export const BUDDY_REACH_X = 1.05;
+/** 手を上げたときの上端（足元から、高さの何倍） */
+export const BUDDY_REACH_TOP = 1.3;
 
 export function buddyFootprint(feet: FeetPoint, h: number): Rect {
   const halfW = h * 0.55;
@@ -510,10 +514,11 @@ export function spotIsFree(
   gap: number,
 ): boolean {
   const r = buddyFootprint(feet, h);
+  // 画面の端とは、腕を広げた・上げたときの手の先まで空ける（本文とは胴体の分だけ）
   if (
-    r.left < gap ||
-    r.top < gap ||
-    r.right > viewport.width - gap ||
+    feet.x - h * BUDDY_REACH_X < gap ||
+    feet.y - h * BUDDY_REACH_TOP < gap ||
+    feet.x + h * BUDDY_REACH_X > viewport.width - gap ||
     r.bottom > viewport.height - gap
   ) {
     return false;
@@ -534,7 +539,7 @@ export function buddySpots(
   const vw = viewport.width;
   const vh = viewport.height;
   if (!(vw > 0 && vh > 0 && h > 0)) return [];
-  const halfW = h * 0.55;
+  const halfW = h * BUDDY_REACH_X;
   const step = Math.max(16, h * 0.3);
   const xs: number[] = [];
   const ys: number[] = [];
@@ -542,7 +547,11 @@ export function buddySpots(
     xs.push(Math.ceil(x));
   const xEnd = Math.floor(vw - halfW - gap);
   if (xs.length && xs[xs.length - 1] !== xEnd) xs.push(xEnd);
-  for (let y = vh - gap - h * BUDDY_FEET_PAD; y >= h * 1.05 + gap; y -= step)
+  for (
+    let y = vh - gap - h * BUDDY_FEET_PAD;
+    y >= h * BUDDY_REACH_TOP + gap;
+    y -= step
+  )
     ys.push(Math.floor(y));
   // 画面の外へはみ出す障害物は、画面の内側だけにする
   const blockers = obstacles.filter(
