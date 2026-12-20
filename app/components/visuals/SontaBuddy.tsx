@@ -336,6 +336,7 @@ function findBones(rig: SontaRig): Bones {
 type ActorProps = {
   ctlRef: React.RefObject<Ctl>;
   boxRef: React.RefObject<HTMLDivElement | null>;
+  frontRef: React.RefObject<HTMLDivElement | null>;
   hitRef: React.RefObject<HTMLDivElement | null>;
   glyphRef: React.RefObject<HTMLSpanElement | null>;
   onReady(): void;
@@ -345,7 +346,14 @@ const CORNER_XS = [-0.5, 0.5];
 const CORNER_YS = [0, SONTA_MODEL_HEIGHT];
 const CORNER_ZS = [-0.4, 0.4];
 
-function BuddyActor({ ctlRef, boxRef, hitRef, glyphRef, onReady }: ActorProps) {
+function BuddyActor({
+  ctlRef,
+  boxRef,
+  frontRef,
+  hitRef,
+  glyphRef,
+  onReady,
+}: ActorProps) {
   const [rig, setRig] = useState<SontaRig | null>(null);
   const bonesRef = useRef<Bones | null>(null);
   const baseRef = useRef<Group>(null);
@@ -354,6 +362,7 @@ function BuddyActor({ ctlRef, boxRef, hitRef, glyphRef, onReady }: ActorProps) {
   const pointerRef = useRef<ReturnType<typeof trackPointer> | null>(null);
   const lastBox = useRef("");
   const lastHit = useRef("");
+  const lastHitOn = useRef<boolean | null>(null);
   const lastGlyph = useRef<string | null>("");
   const corner = useRef(new Vector3());
   const get = useThree((s) => s.get);
@@ -441,9 +450,11 @@ function BuddyActor({ ctlRef, boxRef, hitRef, glyphRef, onReady }: ActorProps) {
     let animating = false;
 
     // --- 場所が無ければ隠す
+    const front = frontRef.current;
     if (!ctl.feet || h <= 0) {
       if (lastBox.current !== "hidden") {
         box.style.visibility = "hidden";
+        if (front) front.style.visibility = "hidden";
         lastBox.current = "hidden";
       }
       return;
@@ -661,6 +672,10 @@ function BuddyActor({ ctlRef, boxRef, hitRef, glyphRef, onReady }: ActorProps) {
     if (lastBox.current !== boxStyle) {
       box.style.visibility = "visible";
       box.style.transform = boxStyle;
+      if (front) {
+        front.style.visibility = "visible";
+        front.style.transform = boxStyle;
+      }
       lastBox.current = boxStyle;
     }
 
@@ -709,6 +724,28 @@ function BuddyActor({ ctlRef, boxRef, hitRef, glyphRef, onReady }: ActorProps) {
       hit.style.width = `${hw.toFixed(1)}px`;
       hit.style.height = `${hh.toFixed(1)}px`;
       lastHit.current = hitKey;
+    }
+    // モデルは本文の後ろに描くので、本文と重なっている間は当たり判定を切り、本文の操作を優先する
+    // （触っている最中は切らない）
+    if (hit) {
+      const r = {
+        left: L.left + hx * scale,
+        top: L.top + hy * scale,
+        right: L.left + (hx + hw) * scale,
+        bottom: L.top + (hy + hh) * scale,
+      };
+      const covered = ctl.obstacles.all.some(
+        (o) =>
+          r.left < o.right &&
+          r.right > o.left &&
+          r.top < o.bottom &&
+          r.bottom > o.top,
+      );
+      const on = ctl.gesture !== null || !covered;
+      if (lastHitOn.current !== on) {
+        hit.style.pointerEvents = on ? "" : "none";
+        lastHitOn.current = on;
+      }
     }
 
     // --- 頭の上の記号
@@ -779,6 +816,7 @@ export default function SontaBuddy() {
   );
   const boxRef = useRef<HTMLDivElement>(null);
   const hitRef = useRef<HTMLDivElement>(null);
+  const frontRef = useRef<HTMLDivElement>(null);
   const glyphRef = useRef<HTMLSpanElement>(null);
   const remeasureRef = useRef<() => void>(() => {});
 
@@ -1148,46 +1186,59 @@ export default function SontaBuddy() {
 
   if (failed || modelPx <= 0) return null;
   const k = modelPx / SONTA_MODEL_HEIGHT;
+  const layerStyle = {
+    width: FRAME_W * k,
+    height: FRAME_H * k,
+    // ピンチ・ホイール中の拡大は、足元を支点に CSS で（離したら Canvas の大きさを決め直す）
+    transformOrigin: `${(-FRAME.left * k).toFixed(1)}px ${(FRAME.top * k).toFixed(1)}px`,
+    visibility: "hidden" as const,
+  };
   return (
-    <div
-      ref={boxRef}
-      className="sonta-buddy"
-      aria-hidden="true"
-      data-ready={ready ? "true" : "false"}
-      style={{
-        width: FRAME_W * k,
-        height: FRAME_H * k,
-        // ピンチ・ホイール中の拡大は、足元を支点に CSS で（離したら Canvas の大きさを決め直す）
-        transformOrigin: `${(-FRAME.left * k).toFixed(1)}px ${(FRAME.top * k).toFixed(1)}px`,
-        visibility: "hidden",
-      }}
-    >
-      <CanvasBoundary onError={() => setFailed(true)}>
-        <Canvas
-          flat
-          orthographic
-          camera={{ near: 0.1, far: 50, position: [0, 1, 10], zoom: 1 }}
-          dpr={dpr}
-          frameloop={hidden ? "never" : reduced ? "demand" : "always"}
-          gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
-          onCreated={({ gl }) => {
-            gl.toneMapping = NoToneMapping;
-            gl.outputColorSpace = SRGBColorSpace;
-            gl.setClearColor(0x000000, 0);
-          }}
-          style={{ pointerEvents: "none" }}
-        >
-          <BuddyActor
-            ctlRef={ctlRef}
-            boxRef={boxRef}
-            hitRef={hitRef}
-            glyphRef={glyphRef}
-            onReady={() => setReady(true)}
-          />
-        </Canvas>
-      </CanvasBoundary>
-      <div ref={hitRef} className="sonta-buddy-hit" data-lenis-prevent="" />
-      <span ref={glyphRef} className="sonta-buddy-glyph" data-show="false" />
-    </div>
+    <>
+      {/* 描画（本文の後ろ・宇宙や惑星の背景の前） */}
+      <div
+        ref={boxRef}
+        className="sonta-buddy"
+        aria-hidden="true"
+        data-ready={ready ? "true" : "false"}
+        style={layerStyle}
+      >
+        <CanvasBoundary onError={() => setFailed(true)}>
+          <Canvas
+            flat
+            orthographic
+            camera={{ near: 0.1, far: 50, position: [0, 1, 10], zoom: 1 }}
+            dpr={dpr}
+            frameloop={hidden ? "never" : reduced ? "demand" : "always"}
+            gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
+            onCreated={({ gl }) => {
+              gl.toneMapping = NoToneMapping;
+              gl.outputColorSpace = SRGBColorSpace;
+              gl.setClearColor(0x000000, 0);
+            }}
+            style={{ pointerEvents: "none" }}
+          >
+            <BuddyActor
+              ctlRef={ctlRef}
+              boxRef={boxRef}
+              frontRef={frontRef}
+              hitRef={hitRef}
+              glyphRef={glyphRef}
+              onReady={() => setReady(true)}
+            />
+          </Canvas>
+        </CanvasBoundary>
+        <span ref={glyphRef} className="sonta-buddy-glyph" data-show="false" />
+      </div>
+      {/* 当たり判定だけ本文の前に置く（同じ位置に重ねる。見た目は持たない） */}
+      <div
+        ref={frontRef}
+        className="sonta-buddy-front"
+        aria-hidden="true"
+        style={layerStyle}
+      >
+        <div ref={hitRef} className="sonta-buddy-hit" data-lenis-prevent="" />
+      </div>
+    </>
   );
 }
