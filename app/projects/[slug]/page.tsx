@@ -161,7 +161,7 @@ export default async function ProjectPage({
                   {project.challenges.map((item, idx) => (
                     <div
                       key={idx}
-                      className="rounded-xl border border-zinc-800 bg-zinc-900/30 p-6"
+                      className="border-l border-white/15 py-1 pl-5"
                     >
                       <h3 className="text-[rgb(var(--planet-accent))] font-medium mb-2 text-sm font-mono tracking-wider">
                         [PROBLEM_{idx + 1}] {item.title}
@@ -208,7 +208,7 @@ export default async function ProjectPage({
             </div>
 
             <div className="space-y-8">
-              <div className="rounded-[6px] border border-zinc-800 bg-zinc-900/30 p-6 space-y-4">
+              <div className="space-y-4">
                 <h3 className="text-sm font-medium text-zinc-400">Links</h3>
                 <div className="flex flex-col gap-3">
                   {project.siteUrl && (
@@ -260,7 +260,7 @@ export default async function ProjectPage({
                 </div>
               </div>
 
-              <div className="rounded-[6px] border border-zinc-800 bg-zinc-900/30 p-6 space-y-4">
+              <div className="space-y-4">
                 <h3 className="text-sm font-medium text-zinc-400">
                   Tech Stack
                 </h3>

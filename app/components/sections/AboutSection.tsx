@@ -903,7 +903,7 @@ export default function AboutSection() {
                   />
                 </div>
 
-                <div className="group rounded-xl border border-zinc-800 bg-[rgb(7_7_11/0.95)] p-6 transition hover:border-zinc-700 hover:bg-zinc-900">
+                <div className="group text-on-sky pb-2">
                   <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
                     <h3
                       className={`text-lg font-semibold text-zinc-200 transition-colors duration-300 ${isProfessional ? "group-hover:text-blue-400" : "group-hover:text-[rgb(var(--planet-accent))]"}`}

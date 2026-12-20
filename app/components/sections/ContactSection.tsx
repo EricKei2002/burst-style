@@ -120,7 +120,7 @@ export default function ContactSection({
         </div>
 
         <div className="relative mx-auto max-w-3xl">
-          <div className="relative w-full rounded-[6px] border border-white/12 bg-[rgb(7_7_11/0.95)] p-8 sm:p-12 overflow-hidden">
+          <div className="text-on-sky relative w-full overflow-hidden py-2">
             {!isSent ? (
               <form
                 ref={formRef}

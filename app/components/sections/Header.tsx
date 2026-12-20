@@ -131,7 +131,7 @@ export default function Header({
       <div className="mx-auto flex w-full max-w-7xl flex-col items-stretch gap-3 px-2 py-1.5 sm:px-6 sm:pt-8 sm:pb-4 md:flex-row md:items-stretch md:justify-between md:gap-4 lg:gap-6 lg:px-8">
         <div
           aria-hidden="true"
-          className="hidden min-h-[68px] w-full items-center rounded-[6px] border border-green-300/40 bg-zinc-950/95 px-4 py-2.5 font-mono text-sm tracking-wide text-green-100 sm:inline-flex sm:text-base md:w-auto md:shrink-0 lg:w-full lg:max-w-[340px]"
+          className="text-on-sky hidden min-h-[68px] w-full items-center px-4 py-2.5 font-mono text-sm tracking-wide text-green-100 sm:inline-flex sm:text-base md:w-auto md:shrink-0 lg:w-full lg:max-w-[340px]"
         >
           <span className="font-semibold text-green-100">Burst Style</span>
         </div>
@@ -141,7 +141,7 @@ export default function Header({
             preloadShaderTransition();
             void import("../visuals/PlanetInterior");
           }}
-          className="relative w-full rounded-[6px] border border-green-300/40 bg-zinc-950/95 px-3 py-1 font-mono text-xs tracking-wide text-left text-green-100 sm:min-h-[68px] sm:px-4 sm:py-2.5 sm:text-sm md:min-w-0 md:flex-1 lg:max-w-[760px]"
+          className="text-on-sky relative w-full px-3 py-1 font-mono text-xs tracking-wide text-left text-green-100 sm:min-h-[68px] sm:px-4 sm:py-2.5 sm:text-sm md:min-w-0 md:flex-1 lg:max-w-[760px]"
         >
           <div className="flex min-h-10 items-center justify-between gap-2 sm:min-h-0 sm:justify-start">
             <div className="flex min-w-0 flex-wrap items-center gap-x-0.5 gap-y-0.5">
