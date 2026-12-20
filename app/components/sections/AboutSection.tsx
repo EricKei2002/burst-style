@@ -33,10 +33,10 @@ function AboutContactCtaLink({ isProfessional }: { isProfessional: boolean }) {
   return (
     <a
       href="#contact"
-      className={`inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold transition-[color,background-color,border-color,scale] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-black motion-safe:active:scale-[0.97] ${
+      className={`inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold transition-[color,scale] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-black motion-safe:active:scale-[0.97] ${
         isProfessional
-          ? "border-blue-500/50 text-blue-200 hover:bg-blue-500/10 focus-visible:ring-blue-500"
-          : "border-[rgb(var(--planet-accent)/0.5)] text-[rgb(var(--planet-accent))] hover:bg-[rgb(var(--planet-accent)/0.1)] focus-visible:ring-[rgb(var(--planet-accent))]"
+          ? "text-blue-200 focus-visible:ring-blue-500"
+          : "text-[rgb(var(--planet-accent))] focus-visible:ring-[rgb(var(--planet-accent))]"
       }`}
     >
       {copy.about.contactCta}
@@ -60,7 +60,7 @@ interface TimelineItem {
 const ServerSpecs = () => (
   <div className="grid grid-cols-2 gap-3 w-full">
     {/* 画像 */}
-    <div className="relative aspect-3/4 w-full overflow-hidden rounded-lg border border-zinc-800 bg-black/50">
+    <div className="relative aspect-3/4 w-full overflow-hidden">
       <Image
         src="/images/server/pi.jpg"
         alt="Raspberry Pi Server"
@@ -71,7 +71,7 @@ const ServerSpecs = () => (
     </div>
 
     {/* スペック */}
-    <div className="relative aspect-3/4 w-full overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900/50 p-4 font-mono text-xs sm:text-sm text-zinc-300 flex flex-col justify-center gap-3">
+    <div className="relative aspect-3/4 w-full overflow-hidden p-4 font-mono text-xs sm:text-sm text-zinc-300 flex flex-col justify-center gap-3">
       <div>
         <div className="text-zinc-400 text-xs uppercase tracking-wider mb-0.5">
           Model
@@ -100,10 +100,10 @@ const ServerSpecs = () => (
           Running
         </div>
         <div className="flex flex-wrap gap-1.5">
-          <span className="inline-flex items-center rounded bg-[#2496ed]/10 px-1.5 py-0.5 text-[#2496ed]">
+          <span className="inline-flex items-center px-1.5 py-0.5 text-[#2496ed]">
             Docker
           </span>
-          <span className="inline-flex items-center rounded bg-[#5865F2]/10 px-1.5 py-0.5 text-[#9ba3ff]">
+          <span className="inline-flex items-center px-1.5 py-0.5 text-[#9ba3ff]">
             Discord BOT
           </span>
         </div>
@@ -111,7 +111,7 @@ const ServerSpecs = () => (
     </div>
 
     {/* ターミナル */}
-    <div className="col-span-2 relative aspect-video w-full overflow-hidden rounded-lg border border-zinc-800 bg-black/50">
+    <div className="col-span-2 relative aspect-video w-full overflow-hidden">
       <Image
         src="/images/server/terminal.jpeg"
         alt="Server Terminal"
@@ -164,10 +164,7 @@ function TimelineVideoCard({
   }, [isActive, onUnmount]);
 
   return (
-    <div
-      ref={cardRef}
-      className="relative aspect-3/4 w-full overflow-hidden rounded-lg border border-zinc-800 bg-black/50"
-    >
+    <div ref={cardRef} className="relative aspect-3/4 w-full overflow-hidden">
       {!isActive ? (
         <>
           <Image
@@ -183,7 +180,7 @@ function TimelineVideoCard({
             className="absolute inset-0 flex items-center justify-center bg-black/30 transition hover:bg-black/20"
             aria-label={copy.about.videoPlay(title)}
           >
-            <span className="inline-flex items-center gap-2 rounded-full border border-[rgb(var(--planet-accent)/0.6)] bg-black/70 px-4 py-2 font-mono text-xs text-[rgb(var(--planet-accent))]">
+            <span className="text-on-sky inline-flex items-center gap-2 px-4 py-2 font-mono text-xs text-[rgb(var(--planet-accent))]">
               <span aria-hidden="true">▶</span>
               Play Video
             </span>
@@ -843,15 +840,15 @@ export default function AboutSection() {
             </h2>
 
             {/* ビューモード切り替え */}
-            <div className="flex items-center gap-3 bg-black/40 p-1.5 rounded-full border border-zinc-800 self-start sm:self-auto">
+            <div className="flex items-center gap-3 p-1.5 self-start sm:self-auto">
               <button
                 type="button"
                 aria-pressed={!isProfessional}
                 onClick={() => setIsProfessional(false)}
-                className={`px-4 py-1.5 rounded-full text-xs font-mono transition-colors duration-200 ${
+                className={`px-4 py-1.5 text-xs font-mono transition-colors duration-200 ${
                   !isProfessional
-                    ? "bg-[rgb(var(--planet-accent)/0.15)] text-[rgb(var(--planet-accent))] border border-[rgb(var(--planet-accent)/0.3)]"
-                    : "border border-transparent text-zinc-400 hover:text-zinc-300"
+                    ? "text-[rgb(var(--planet-accent))] underline underline-offset-4"
+                    : "text-zinc-400 hover:text-zinc-300"
                 }`}
               >
                 {copy.about.geekModeLabel}
@@ -860,10 +857,10 @@ export default function AboutSection() {
                 type="button"
                 aria-pressed={isProfessional}
                 onClick={() => setIsProfessional(true)}
-                className={`px-4 py-1.5 rounded-full text-xs font-mono transition-colors duration-200 ${
+                className={`px-4 py-1.5 text-xs font-mono transition-colors duration-200 ${
                   isProfessional
-                    ? "bg-blue-500/20 text-blue-400 border border-blue-500/30"
-                    : "border border-transparent text-zinc-400 hover:text-zinc-300"
+                    ? "text-blue-400 underline underline-offset-4"
+                    : "text-zinc-400 hover:text-zinc-300"
                 }`}
               >
                 {copy.about.proModeLabel}
@@ -949,7 +946,7 @@ export default function AboutSection() {
                   </div>
 
                   {item.image && (
-                    <div className="mt-4 overflow-hidden rounded-lg border border-zinc-800 relative w-full aspect-video">
+                    <div className="mt-4 overflow-hidden relative w-full aspect-video">
                       <Image
                         src={item.image}
                         alt={item.title}
@@ -973,7 +970,7 @@ export default function AboutSection() {
                       {item.images?.map((src, i) => (
                         <div
                           key={`img-${i}`}
-                          className={`relative w-full overflow-hidden rounded-lg border border-zinc-800 bg-black/50 ${src.includes("terminal") || src.includes("hakuba") ? "col-span-2 aspect-video" : "aspect-3/4"}`}
+                          className={`relative w-full overflow-hidden ${src.includes("terminal") || src.includes("hakuba") ? "col-span-2 aspect-video" : "aspect-3/4"}`}
                         >
                           <Image
                             src={src}
@@ -1023,7 +1020,7 @@ export default function AboutSection() {
                         href={item.githubUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900/50 px-2.5 py-1 text-xs font-medium transition-colors hover:bg-zinc-800 ${isProfessional ? "text-blue-400" : "text-[rgb(var(--planet-accent))]"}`}
+                        className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium transition-colors ${isProfessional ? "text-blue-400" : "text-[rgb(var(--planet-accent))]"}`}
                       >
                         <svg
                           className="w-3.5 h-3.5"

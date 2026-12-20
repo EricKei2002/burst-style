@@ -13,8 +13,7 @@ import { buildSiteCopy } from "../../lib/siteCopy";
 
 /** 3D モデルを見せる作品（このページだけヒーロー枠が SontaShowcase になる） */
 const SONTA_SLUG = "sonta-kun";
-const HERO_BOX_CLASS =
-  "relative aspect-video w-full overflow-hidden rounded-[6px] border border-zinc-800 bg-zinc-900/50";
+const HERO_BOX_CLASS = "relative aspect-video w-full overflow-hidden";
 const HERO_SIZES = "(min-width: 944px) 896px, calc(100vw - 48px)";
 
 export function generateStaticParams() {
@@ -216,7 +215,7 @@ export default async function ProjectPage({
                       href={project.siteUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-between w-full px-4 py-3 rounded-lg bg-[rgb(var(--planet-accent)/0.1)] text-[rgb(var(--planet-accent))] border border-[rgb(var(--planet-accent)/0.2)] hover:bg-[rgb(var(--planet-accent)/0.15)] transition-all font-mono text-xs"
+                      className="flex items-center justify-between w-full px-4 py-3 text-[rgb(var(--planet-accent))] transition-all font-mono text-xs"
                     >
                       <span>Visit Site</span>
                       <svg
@@ -240,7 +239,7 @@ export default async function ProjectPage({
                       href={project.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-between w-full px-4 py-3 rounded-lg bg-zinc-800 text-zinc-300 border border-zinc-700 hover:bg-zinc-700 transition-all font-mono text-xs"
+                      className="flex items-center justify-between w-full px-4 py-3 text-zinc-300 transition-all font-mono text-xs"
                     >
                       <span>GitHub Repo</span>
                       <svg

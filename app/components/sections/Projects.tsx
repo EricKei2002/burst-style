@@ -71,24 +71,8 @@ export default function Projects() {
               </a>
             </p>
           </div>
-          {/* 駐機窓：背景画像の着陸台と探査船がのぞく枠。下辺に作品を開く番号ボタン */}
+          {/* 駐機窓：背景画像の着陸台と探査船がのぞく場所。枠は描かず、下辺に作品を開く番号ボタン */}
           <div className="hangar-bay relative h-[36vh] min-h-[220px] lg:col-span-7 lg:h-[min(52vh,460px)]">
-            <span
-              aria-hidden="true"
-              className="hangar-bay__corner hangar-bay__corner--tl"
-            />
-            <span
-              aria-hidden="true"
-              className="hangar-bay__corner hangar-bay__corner--tr"
-            />
-            <span
-              aria-hidden="true"
-              className="hangar-bay__corner hangar-bay__corner--bl"
-            />
-            <span
-              aria-hidden="true"
-              className="hangar-bay__corner hangar-bay__corner--br"
-            />
             <span
               aria-hidden="true"
               className="instrument-tag absolute top-2 left-3"
@@ -182,7 +166,7 @@ export default function Projects() {
                   className="project-card group relative flex h-full w-full cursor-pointer flex-col text-left transition-[scale] duration-200 ease-out motion-safe:active:scale-[0.99]"
                 >
                   {/* 画像コンテナ */}
-                  <div className="relative aspect-video w-full overflow-hidden rounded-[6px] bg-zinc-800">
+                  <div className="relative aspect-video w-full overflow-hidden">
                     <div className="absolute inset-0 z-10 bg-zinc-950/25 transition-opacity duration-200 ease-out group-hover:opacity-0" />
                     <Image
                       src={project.image}

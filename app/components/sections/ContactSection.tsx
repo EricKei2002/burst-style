@@ -146,10 +146,10 @@ export default function ContactSection({
                       aria-describedby={
                         fieldErrors.name ? "name-error" : undefined
                       }
-                      className={`w-full bg-zinc-950/70 border rounded-lg px-4 py-3 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus-visible:ring-2 transition-[border-color,box-shadow] duration-150 font-sans ${
+                      className={`w-full bg-transparent border-0 border-b px-1 py-3 text-zinc-100 placeholder-zinc-500 focus:outline-none focus-visible:ring-2 transition-[border-color,box-shadow] duration-150 font-sans ${
                         fieldErrors.name
-                          ? "border-red-500/60 focus:border-red-500/60 focus:ring-red-500/40 focus-visible:ring-red-300"
-                          : "border-zinc-600 focus:border-[rgb(var(--planet-accent)/0.5)] focus:ring-[rgb(var(--planet-accent)/0.45)] focus-visible:ring-[rgb(var(--planet-accent))]"
+                          ? "border-red-500/70 focus:border-red-400 focus-visible:ring-red-300"
+                          : "border-zinc-400/70 focus:border-[rgb(var(--planet-accent))] focus-visible:ring-[rgb(var(--planet-accent))]"
                       }`}
                       placeholder={copy.contact.placeholderName}
                     />
@@ -179,10 +179,10 @@ export default function ContactSection({
                       aria-describedby={
                         fieldErrors.email ? "email-error" : undefined
                       }
-                      className={`w-full bg-zinc-950/70 border rounded-lg px-4 py-3 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus-visible:ring-2 transition-[border-color,box-shadow] duration-150 font-sans ${
+                      className={`w-full bg-transparent border-0 border-b px-1 py-3 text-zinc-100 placeholder-zinc-500 focus:outline-none focus-visible:ring-2 transition-[border-color,box-shadow] duration-150 font-sans ${
                         fieldErrors.email
-                          ? "border-red-500/60 focus:border-red-500/60 focus:ring-red-500/40 focus-visible:ring-red-300"
-                          : "border-zinc-600 focus:border-[rgb(var(--planet-accent)/0.5)] focus:ring-[rgb(var(--planet-accent)/0.45)] focus-visible:ring-[rgb(var(--planet-accent))]"
+                          ? "border-red-500/70 focus:border-red-400 focus-visible:ring-red-300"
+                          : "border-zinc-400/70 focus:border-[rgb(var(--planet-accent))] focus-visible:ring-[rgb(var(--planet-accent))]"
                       }`}
                       placeholder={copy.contact.placeholderEmail}
                     />
@@ -213,10 +213,10 @@ export default function ContactSection({
                     aria-describedby={
                       fieldErrors.message ? "message-error" : undefined
                     }
-                    className={`w-full bg-zinc-950/70 border rounded-lg px-4 py-3 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus-visible:ring-2 transition-[border-color,box-shadow] duration-150 resize-none font-sans ${
+                    className={`w-full bg-transparent border-0 border-b px-1 py-3 text-zinc-100 placeholder-zinc-500 focus:outline-none focus-visible:ring-2 transition-[border-color,box-shadow] duration-150 resize-none font-sans ${
                       fieldErrors.message
-                        ? "border-red-500/60 focus:border-red-500/60 focus:ring-red-500/40 focus-visible:ring-red-300"
-                        : "border-zinc-600 focus:border-[rgb(var(--planet-accent)/0.5)] focus:ring-[rgb(var(--planet-accent)/0.45)] focus-visible:ring-[rgb(var(--planet-accent))]"
+                        ? "border-red-500/70 focus:border-red-400 focus-visible:ring-red-300"
+                        : "border-zinc-400/70 focus:border-[rgb(var(--planet-accent))] focus-visible:ring-[rgb(var(--planet-accent))]"
                     }`}
                     placeholder={copy.contact.placeholderMessage}
                   />
@@ -232,13 +232,13 @@ export default function ContactSection({
 
                 <div className="flex flex-col items-center gap-4 pt-2">
                   {keySwapped ? (
-                    <p className="rounded-lg border border-red-500/40 bg-red-950/30 px-4 py-3 text-center font-mono text-xs leading-relaxed text-red-100">
+                    <p className="px-4 py-3 text-center font-mono text-xs leading-relaxed text-red-100">
                       {copy.contact.turnstileKeySwapped}
                     </p>
                   ) : needsTurnstile ? (
                     <div className="flex min-h-[65px] w-full max-w-[300px] flex-col items-center justify-center">
                       {turnstileError ? (
-                        <p className="rounded-lg border border-amber-500/40 bg-amber-950/30 px-4 py-3 text-center font-mono text-xs leading-relaxed text-amber-100">
+                        <p className="px-4 py-3 text-center font-mono text-xs leading-relaxed text-amber-100">
                           {turnstileError}
                         </p>
                       ) : (
@@ -271,7 +271,7 @@ export default function ContactSection({
                       )}
                     </div>
                   ) : (
-                    <p className="rounded-lg border border-zinc-700/80 bg-zinc-950/40 px-4 py-3 text-center font-mono text-xs text-zinc-400">
+                    <p className="px-4 py-3 text-center font-mono text-xs text-zinc-400">
                       {copy.contact.turnstileDisabled}
                     </p>
                   )}
@@ -290,7 +290,7 @@ export default function ContactSection({
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="relative overflow-hidden group min-h-11 rounded-md border border-green-300/45 bg-zinc-950 px-6 py-3 font-mono text-sm text-green-100 transition-[color,background-color,scale] duration-150 ease-out hover:border-[rgb(var(--planet-accent))] hover:text-white motion-safe:enabled:active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="relative overflow-hidden group min-h-11 px-6 py-3 underline decoration-green-300/45 underline-offset-[6px] font-mono text-sm text-green-100 transition-[color,background-color,scale] duration-150 ease-out hover:border-[rgb(var(--planet-accent))] hover:text-white motion-safe:enabled:active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <span className="relative z-10 flex items-center gap-2">
                         {isSubmitting
@@ -319,7 +319,7 @@ export default function ContactSection({
               </form>
             ) : (
               <div className="flex flex-col items-center justify-center py-12 text-center transition-opacity duration-500 starting:opacity-0">
-                <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-[6px] border border-[rgb(var(--planet-accent)/0.45)] bg-[rgb(7_7_11/0.95)] text-[rgb(var(--planet-accent))]">
+                <div className="mb-6 flex h-16 w-16 items-center justify-center text-[rgb(var(--planet-accent))]">
                   <svg
                     width="32"
                     height="32"

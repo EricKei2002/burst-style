@@ -316,14 +316,14 @@ export default function LocalSky() {
             onKeyDown={(event) => {
               if (event.key === "Escape") event.currentTarget.blur();
             }}
-            className="local-sky-readout cursor-help select-none rounded bg-[rgb(7_7_11/0.85)] px-1 py-2 font-mono text-[11px] uppercase leading-none tracking-[0.2em] text-green-200 transition-colors hover:text-green-100 focus-visible:text-green-50 focus-visible:outline-1 focus-visible:outline-green-300/60"
+            className="text-on-sky local-sky-readout cursor-help select-none px-1 py-2 font-mono text-[11px] uppercase leading-none tracking-[0.2em] text-green-200 transition-colors hover:text-green-100 focus-visible:text-green-50 focus-visible:outline-1 focus-visible:outline-green-300/60"
           >
             {readout}
           </button>
           <p
             id="local-sky-info"
             role="tooltip"
-            className="pointer-events-none absolute bottom-0 left-full ml-1 w-max max-w-[15rem] rounded-md border border-green-300/30 bg-zinc-950/95 px-2.5 py-1.5 font-mono text-[11px] leading-snug text-green-100 opacity-0 shadow-lg transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100"
+            className="text-on-sky pointer-events-none absolute bottom-0 left-full ml-1 w-max max-w-[15rem] px-2.5 py-1.5 font-mono text-[11px] leading-snug text-green-100 opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100"
           >
             {env.ja
               ? "あなたの地域の時刻と天気に合わせて、空の色を変えています"

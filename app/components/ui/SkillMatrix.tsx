@@ -52,10 +52,7 @@ export default function SkillMatrix({
             <p className="mb-4 text-xs text-zinc-400">{group.note[locale]}</p>
             <ul className="flex flex-wrap gap-2">
               {group.items.map((item) => (
-                <li
-                  key={item}
-                  className="rounded-md border border-zinc-800 bg-black/50 px-2.5 py-1 text-xs text-zinc-200"
-                >
+                <li key={item} className="px-2.5 py-1 text-xs text-zinc-200">
                   {item}
                 </li>
               ))}

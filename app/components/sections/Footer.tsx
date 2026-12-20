@@ -16,7 +16,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="relative w-full border-t border-zinc-900 bg-[#0a0a0a] pt-12 pb-10">
+    <footer className="text-on-sky relative w-full pt-12 pb-10">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-8 px-6 lg:flex-row lg:px-8">
         <div className="flex flex-col items-center gap-2 lg:items-start text-center lg:text-left">
           <div className="flex items-center gap-2 font-black text-xl tracking-tighter text-white">
