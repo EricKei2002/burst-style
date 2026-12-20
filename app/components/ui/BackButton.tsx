@@ -28,9 +28,9 @@ export default function BackButton() {
           onClick={handleBack}
           onPointerEnter={() => preloadShaderTransition()}
           onFocus={() => preloadShaderTransition()}
-          className="group relative flex items-center gap-3 px-5 py-3 rounded-md bg-[rgb(7_7_11/0.95)] border border-white/15 shadow-[inset_2px_0_0_rgb(var(--planet-accent)/0.85)] hover:border-[rgb(var(--planet-accent)/0.7)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--planet-accent))] transition-[border-color] duration-200 ease-out"
+          className="text-on-sky group relative flex items-center gap-3 px-5 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--planet-accent))] transition-[border-color] duration-200 ease-out"
         >
-          <div className="relative flex items-center justify-center w-8 h-8 rounded-[3px] border border-white/10 transition-colors">
+          <div className="relative flex items-center justify-center w-8 h-8 transition-colors">
             <svg
               width="16"
               height="16"

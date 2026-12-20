@@ -39,7 +39,7 @@ export default function Header({
   // （copy.header.tabShort: /Work・/Mail など）を出し、PC は元のラベルのまま。読み上げ名は見えている文字から取り、
   // 短いラベルが違う語になるタブ（/Work・/Mail）だけ copy.header.tabName（「Work / Projects」など）を aria-label にする
   const linkClass =
-    "relative inline-flex h-full w-full items-center justify-center whitespace-nowrap rounded-[3px] px-0.5 text-xs tracking-normal text-green-100 sm:px-1.5 sm:text-sm sm:tracking-wide transition-[color,scale] duration-150 ease-out hover:text-white focus-visible:text-white motion-safe:active:scale-[0.97] aria-[current=page]:font-semibold aria-[current=page]:text-white sm:h-auto sm:min-h-8 sm:w-auto";
+    "relative inline-flex h-full w-full items-center justify-center whitespace-nowrap px-0.5 text-xs tracking-normal text-green-100 sm:px-1.5 sm:text-sm sm:tracking-wide transition-[color,scale] duration-150 ease-out hover:text-white focus-visible:text-white motion-safe:active:scale-[0.97] aria-[current=page]:font-semibold aria-[current=page]:text-white sm:h-auto sm:min-h-8 sm:w-auto";
 
   const headerRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -169,7 +169,7 @@ export default function Header({
               </p>
             )}
             <div
-              className="flex shrink-0 items-center gap-0.5 rounded-md border border-green-300/35 bg-black/40 p-0.5 sm:hidden"
+              className="flex shrink-0 items-center gap-0.5 p-0.5 sm:hidden"
               role="group"
               aria-label={copy.header.langToggle}
             >
@@ -178,7 +178,7 @@ export default function Header({
           </div>
           <div className="contents sm:mt-1.5 sm:flex sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-1 lg:gap-x-6">
             <div
-              className="hidden shrink-0 items-center gap-0.5 rounded-md border border-green-300/35 bg-black/40 p-0.5 sm:flex"
+              className="hidden shrink-0 items-center gap-0.5 p-0.5 sm:flex"
               role="group"
               aria-label={copy.header.langToggle}
             >
@@ -188,7 +188,7 @@ export default function Header({
             <ul
               ref={listRef}
               data-sonta-avoid=""
-              className="fixed inset-x-0 bottom-0 z-40 grid h-[calc(3.5rem+env(safe-area-inset-bottom))] grid-cols-4 gap-1 border-t border-green-300/30 bg-[rgb(7_7_11)] px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] sm:relative sm:z-auto sm:flex sm:h-auto sm:w-auto sm:flex-wrap sm:items-center sm:gap-x-4 sm:border-0 lg:gap-x-6 sm:bg-transparent sm:p-0"
+              className="fixed inset-x-0 bottom-0 z-40 grid h-[calc(3.5rem+env(safe-area-inset-bottom))] text-on-sky grid-cols-4 gap-1 bg-linear-to-t from-[rgb(7_7_11/0.92)] from-40% to-transparent px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] sm:relative sm:z-auto sm:flex sm:h-auto sm:w-auto sm:flex-wrap sm:items-center sm:gap-x-4 lg:gap-x-6 sm:bg-none sm:p-0"
             >
               {enhanced && (
                 // 現在地の目盛り。スマホは下部タブの上辺、PC はリンクの下を滑る
@@ -226,12 +226,8 @@ export default function Header({
                     : "Use ← → or 1–4 to switch"
                 }
               >
-                <kbd className="rounded border border-green-300/30 px-1">←</kbd>{" "}
-                <kbd className="rounded border border-green-300/30 px-1">→</kbd>{" "}
-                /{" "}
-                <kbd className="rounded border border-green-300/30 px-1">1</kbd>
-                –
-                <kbd className="rounded border border-green-300/30 px-1">4</kbd>
+                <kbd className="px-1">←</kbd> <kbd className="px-1">→</kbd> /{" "}
+                <kbd className="px-1">1</kbd>–<kbd className="px-1">4</kbd>
               </p>
             )}
           </div>
@@ -258,9 +254,9 @@ function LangButtons({
   copy: ReturnType<typeof useSiteCopy>;
 }) {
   const buttonClass = (selected: boolean) =>
-    `rounded px-2 py-1 text-[11px] font-semibold transition-[color,background-color,scale] duration-150 ease-out motion-safe:active:scale-[0.96] ${
+    `px-2 py-1 text-[11px] font-semibold transition-[color,scale] duration-150 ease-out motion-safe:active:scale-[0.96] ${
       selected
-        ? "bg-green-500/25 text-green-50"
+        ? "text-green-50 underline underline-offset-4"
         : "text-green-200/80 hover:text-green-100"
     }`;
   return (

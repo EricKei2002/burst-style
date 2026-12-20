@@ -234,13 +234,13 @@ export default function ProfileCard({
                 <h3>{name}</h3>
                 <p>{title}</p>
                 <div className="mt-4 flex gap-2">
-                  <span className="bg-zinc-800/50 px-2 py-1 rounded text-xs text-yellow-300 border border-yellow-500/20">
+                  <span className="px-2 py-1 text-xs text-yellow-300">
                     JavaScript
                   </span>
-                  <span className="bg-zinc-800/50 px-2 py-1 rounded text-xs text-blue-300 border border-blue-500/20">
+                  <span className="px-2 py-1 text-xs text-blue-300">
                     TypeScript
                   </span>
-                  <span className="bg-zinc-800/50 px-2 py-1 rounded text-xs text-green-300 border border-green-500/20">
+                  <span className="px-2 py-1 text-xs text-green-300">
                     Python
                   </span>
                 </div>
@@ -250,7 +250,7 @@ export default function ProfileCard({
                     href="https://github.com/EricKei2002"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 hover:bg-zinc-800/50 text-zinc-200 hover:text-white rounded-lg transition-colors border border-transparent hover:border-zinc-700 w-fit"
+                    className="inline-flex items-center gap-2 px-4 py-2 text-zinc-200 hover:text-white transition-colors w-fit"
                     aria-label="Eric KeiのGitHubプロフィール"
                   >
                     <GithubIcon className="text-xl" />
@@ -259,7 +259,7 @@ export default function ProfileCard({
                     href="https://www.wantedly.com/id/eric0216"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 hover:bg-zinc-800/50 text-zinc-200 hover:text-white rounded-lg transition-colors border border-transparent hover:border-zinc-700 w-fit"
+                    className="inline-flex items-center gap-2 px-4 py-2 text-zinc-200 hover:text-white transition-colors w-fit"
                     aria-label="Eric KeiのWantedlyプロフィール"
                   >
                     <WantedlyIcon className="text-xl" />

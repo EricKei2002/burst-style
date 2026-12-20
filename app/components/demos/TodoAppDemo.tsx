@@ -153,9 +153,9 @@ function App() {
 export default App;`;
 
   return (
-    <div className="w-full overflow-hidden rounded-xl border border-zinc-700 bg-[#1e1e1e] font-mono shadow-2xl flex flex-col h-[400px]">
+    <div className="text-on-sky w-full overflow-hidden font-mono flex flex-col h-[400px]">
       {/* Title Bar & Tabs */}
-      <div className="flex h-8 items-center justify-between bg-zinc-800 px-3 shrink-0">
+      <div className="flex h-8 items-center justify-between px-3 shrink-0">
         <div className="flex items-center gap-2">
           <div className="h-4 w-4 rounded-full bg-blue-600 text-[9px] font-bold flex items-center justify-center text-white">
             TS
@@ -168,7 +168,7 @@ export default App;`;
             onClick={() => setViewMode("design")}
             aria-pressed={viewMode === "design"}
             aria-label={d.previewTabAria}
-            className={`px-2 py-0.5 text-[10px] rounded ${viewMode === "design" ? "bg-zinc-700 text-white" : "text-zinc-300 hover:text-zinc-100"}`}
+            className={`px-2 py-0.5 text-[10px] ${viewMode === "design" ? "text-white underline underline-offset-4" : "text-zinc-300 hover:text-zinc-100"}`}
           >
             {d.tabPreview}
           </button>
@@ -177,7 +177,7 @@ export default App;`;
             onClick={() => setViewMode("source")}
             aria-pressed={viewMode === "source"}
             aria-label={d.codeTabAria}
-            className={`px-2 py-0.5 text-[10px] rounded ${viewMode === "source" ? "bg-zinc-700 text-white" : "text-zinc-300 hover:text-zinc-100"}`}
+            className={`px-2 py-0.5 text-[10px] ${viewMode === "source" ? "text-white underline underline-offset-4" : "text-zinc-300 hover:text-zinc-100"}`}
           >
             {d.tabCode}
           </button>
@@ -207,14 +207,14 @@ export default App;`;
                 id="todo-new-task"
                 type="text"
                 onChange={handleChange}
-                className="p-2 rounded bg-zinc-800 border border-zinc-600 text-zinc-200 text-sm focus:outline-none focus:border-blue-500"
+                className="p-2 bg-transparent border-0 border-b border-zinc-500 text-zinc-200 text-sm focus:outline-none focus:border-blue-400"
                 value={inputValue}
                 placeholder={d.placeholder}
               />
               <input
                 type="submit"
                 value={d.submit}
-                className="px-4 py-2 bg-blue-600 text-white rounded text-sm cursor-pointer hover:bg-blue-500 transition-colors"
+                className="px-4 py-2 text-blue-300 underline underline-offset-4 text-sm cursor-pointer hover:text-blue-200 transition-colors"
               />
             </form>
 
@@ -222,7 +222,7 @@ export default App;`;
               {todos.map((todo) => (
                 <li
                   key={todo.id}
-                  className="flex items-center gap-2 w-full bg-zinc-900/50 p-2 rounded border border-zinc-800"
+                  className="flex items-center gap-2 w-full p-2"
                 >
                   <input
                     type="text"
@@ -243,7 +243,7 @@ export default App;`;
                     type="button"
                     onClick={() => handleDelete(todo.id)}
                     aria-label={d.todoDeleteAria(todo.id + 1)}
-                    className="px-2 py-1 bg-red-500/10 text-red-400 text-xs rounded hover:bg-red-500/20 transition-colors"
+                    className="px-2 py-1 text-red-400 text-xs hover:text-red-300 transition-colors"
                   >
                     {d.delete}
                   </button>
@@ -256,7 +256,7 @@ export default App;`;
         {/* Source View - Exact Source Code */}
         <div
           inert={viewMode !== "source"}
-          className={`absolute inset-0 bg-[#1e1e1e] p-4 overflow-auto [scrollbar-width:thin] [scrollbar-color:var(--color-zinc-600)_transparent] transition-opacity duration-300 ${viewMode === "source" ? "opacity-100 z-10" : "opacity-0 pointer-events-none"}`}
+          className={`absolute inset-0 p-4 overflow-auto [scrollbar-width:thin] [scrollbar-color:var(--color-zinc-600)_transparent] transition-opacity duration-300 ${viewMode === "source" ? "opacity-100 z-10" : "opacity-0 pointer-events-none"}`}
         >
           <pre className="text-[10px] leading-relaxed font-mono text-zinc-300 whitespace-pre">
             {tsCode.split("\n").map((line, i) => (

@@ -92,9 +92,9 @@ export default function CsharpCalculator() {
   const [viewMode, setViewMode] = useState<"design" | "source">("design");
 
   return (
-    <div className="w-full max-w-[320px] overflow-hidden rounded-xl border border-zinc-700 bg-[#1e1e1e] font-mono shadow-2xl flex flex-col">
+    <div className="text-on-sky w-full max-w-[320px] overflow-hidden font-mono flex flex-col">
       {/* Title Bar & Tabs */}
-      <div className="flex h-8 items-center justify-between bg-zinc-800 px-3 shrink-0">
+      <div className="flex h-8 items-center justify-between px-3 shrink-0">
         <div className="flex items-center gap-2">
           <div className="h-3 w-3 rounded-full bg-red-500/20 text-[8px] flex items-center justify-center text-red-500"></div>
           <span className="text-xs text-zinc-400">Calculator.cs [Design]</span>
@@ -105,7 +105,7 @@ export default function CsharpCalculator() {
             onClick={() => setViewMode("design")}
             aria-pressed={viewMode === "design"}
             aria-label={d.designTabAria}
-            className={`px-2 py-0.5 text-[10px] rounded ${viewMode === "design" ? "bg-zinc-700 text-white" : "text-zinc-300 hover:text-zinc-100"}`}
+            className={`px-2 py-0.5 text-[10px] ${viewMode === "design" ? "text-white underline underline-offset-4" : "text-zinc-300 hover:text-zinc-100"}`}
           >
             {d.tabDesign}
           </button>
@@ -114,7 +114,7 @@ export default function CsharpCalculator() {
             onClick={() => setViewMode("source")}
             aria-pressed={viewMode === "source"}
             aria-label={d.sourceTabAria}
-            className={`px-2 py-0.5 text-[10px] rounded ${viewMode === "source" ? "bg-zinc-700 text-white" : "text-zinc-300 hover:text-zinc-100"}`}
+            className={`px-2 py-0.5 text-[10px] ${viewMode === "source" ? "text-white underline underline-offset-4" : "text-zinc-300 hover:text-zinc-100"}`}
           >
             {d.tabSource}
           </button>
@@ -128,7 +128,7 @@ export default function CsharpCalculator() {
           className={`p-4 transition-opacity duration-300 ${viewMode === "design" ? "opacity-100" : "opacity-0 pointer-events-none"}`}
         >
           {/* Display */}
-          <div className="mb-4 flex h-16 items-end justify-end rounded-lg bg-[#000000] p-3 text-3xl text-green-400 shadow-inner ring-1 ring-zinc-800">
+          <div className="mb-4 flex h-16 items-end justify-end p-3 text-3xl text-green-400">
             {display}
           </div>
 
@@ -139,7 +139,7 @@ export default function CsharpCalculator() {
               type="button"
               onClick={clear}
               aria-label={d.clearAria}
-              className="col-span-2 flex h-10 items-center justify-center rounded bg-red-900/30 text-red-400 hover:bg-red-900/50 active:translate-y-0.5"
+              className="col-span-2 flex h-10 items-center justify-center text-red-400 active:translate-y-0.5"
             >
               C
             </button>
@@ -147,7 +147,7 @@ export default function CsharpCalculator() {
               type="button"
               onClick={() => handleOperator("/")}
               aria-label={d.divideAria}
-              className="flex h-10 items-center justify-center rounded bg-zinc-800 text-zinc-300 hover:bg-zinc-700 active:translate-y-0.5"
+              className="flex h-10 items-center justify-center text-zinc-300 active:translate-y-0.5"
             >
               <FiDivide size={16} />
             </button>
@@ -155,7 +155,7 @@ export default function CsharpCalculator() {
               type="button"
               onClick={() => handleOperator("*")}
               aria-label={d.multiplyAria}
-              className="flex h-10 items-center justify-center rounded bg-zinc-800 text-zinc-300 hover:bg-zinc-700 active:translate-y-0.5"
+              className="flex h-10 items-center justify-center text-zinc-300 active:translate-y-0.5"
             >
               <FiX size={16} />
             </button>
@@ -164,21 +164,21 @@ export default function CsharpCalculator() {
             <button
               type="button"
               onClick={() => handleNumber("7")}
-              className="flex h-10 items-center justify-center rounded bg-zinc-900 text-zinc-200 hover:bg-zinc-800 active:translate-y-0.5"
+              className="flex h-10 items-center justify-center text-zinc-200 active:translate-y-0.5"
             >
               7
             </button>
             <button
               type="button"
               onClick={() => handleNumber("8")}
-              className="flex h-10 items-center justify-center rounded bg-zinc-900 text-zinc-200 hover:bg-zinc-800 active:translate-y-0.5"
+              className="flex h-10 items-center justify-center text-zinc-200 active:translate-y-0.5"
             >
               8
             </button>
             <button
               type="button"
               onClick={() => handleNumber("9")}
-              className="flex h-10 items-center justify-center rounded bg-zinc-900 text-zinc-200 hover:bg-zinc-800 active:translate-y-0.5"
+              className="flex h-10 items-center justify-center text-zinc-200 active:translate-y-0.5"
             >
               9
             </button>
@@ -186,7 +186,7 @@ export default function CsharpCalculator() {
               type="button"
               onClick={() => handleOperator("-")}
               aria-label={d.subtractAria}
-              className="flex h-10 items-center justify-center rounded bg-zinc-800 text-zinc-300 hover:bg-zinc-700 active:translate-y-0.5"
+              className="flex h-10 items-center justify-center text-zinc-300 active:translate-y-0.5"
             >
               <FiMinus size={16} />
             </button>
@@ -195,21 +195,21 @@ export default function CsharpCalculator() {
             <button
               type="button"
               onClick={() => handleNumber("4")}
-              className="flex h-10 items-center justify-center rounded bg-zinc-900 text-zinc-200 hover:bg-zinc-800 active:translate-y-0.5"
+              className="flex h-10 items-center justify-center text-zinc-200 active:translate-y-0.5"
             >
               4
             </button>
             <button
               type="button"
               onClick={() => handleNumber("5")}
-              className="flex h-10 items-center justify-center rounded bg-zinc-900 text-zinc-200 hover:bg-zinc-800 active:translate-y-0.5"
+              className="flex h-10 items-center justify-center text-zinc-200 active:translate-y-0.5"
             >
               5
             </button>
             <button
               type="button"
               onClick={() => handleNumber("6")}
-              className="flex h-10 items-center justify-center rounded bg-zinc-900 text-zinc-200 hover:bg-zinc-800 active:translate-y-0.5"
+              className="flex h-10 items-center justify-center text-zinc-200 active:translate-y-0.5"
             >
               6
             </button>
@@ -217,7 +217,7 @@ export default function CsharpCalculator() {
               type="button"
               onClick={() => handleOperator("+")}
               aria-label={d.addAria}
-              className="flex h-10 items-center justify-center rounded bg-zinc-800 text-zinc-300 hover:bg-zinc-700 active:translate-y-0.5"
+              className="flex h-10 items-center justify-center text-zinc-300 active:translate-y-0.5"
             >
               <FiPlus size={16} />
             </button>
@@ -226,21 +226,21 @@ export default function CsharpCalculator() {
             <button
               type="button"
               onClick={() => handleNumber("1")}
-              className="flex h-10 items-center justify-center rounded bg-zinc-900 text-zinc-200 hover:bg-zinc-800 active:translate-y-0.5"
+              className="flex h-10 items-center justify-center text-zinc-200 active:translate-y-0.5"
             >
               1
             </button>
             <button
               type="button"
               onClick={() => handleNumber("2")}
-              className="flex h-10 items-center justify-center rounded bg-zinc-900 text-zinc-200 hover:bg-zinc-800 active:translate-y-0.5"
+              className="flex h-10 items-center justify-center text-zinc-200 active:translate-y-0.5"
             >
               2
             </button>
             <button
               type="button"
               onClick={() => handleNumber("3")}
-              className="flex h-10 items-center justify-center rounded bg-zinc-900 text-zinc-200 hover:bg-zinc-800 active:translate-y-0.5"
+              className="flex h-10 items-center justify-center text-zinc-200 active:translate-y-0.5"
             >
               3
             </button>
@@ -248,7 +248,7 @@ export default function CsharpCalculator() {
               type="button"
               onClick={calculate}
               aria-label={d.equalsAria}
-              className="row-span-2 flex items-center justify-center rounded bg-fuchsia-600/80 text-white hover:bg-fuchsia-600 active:translate-y-0.5"
+              className="row-span-2 flex items-center justify-center text-fuchsia-300 hover:text-fuchsia-200 active:translate-y-0.5"
             >
               <FaEquals size={16} />
             </button>
@@ -257,7 +257,7 @@ export default function CsharpCalculator() {
             <button
               type="button"
               onClick={() => handleNumber("0")}
-              className="col-span-2 flex h-10 items-center justify-center rounded bg-zinc-900 text-zinc-200 hover:bg-zinc-800 active:translate-y-0.5"
+              className="col-span-2 flex h-10 items-center justify-center text-zinc-200 active:translate-y-0.5"
             >
               0
             </button>
@@ -265,7 +265,7 @@ export default function CsharpCalculator() {
               type="button"
               onClick={() => handleNumber(".")}
               aria-label={d.decimalAria}
-              className="flex h-10 items-center justify-center rounded bg-zinc-900 text-zinc-200 hover:bg-zinc-800 active:translate-y-0.5"
+              className="flex h-10 items-center justify-center text-zinc-200 active:translate-y-0.5"
             >
               .
             </button>
@@ -275,7 +275,7 @@ export default function CsharpCalculator() {
         {/* Source View - C# Code */}
         <div
           inert={viewMode !== "source"}
-          className={`absolute inset-0 bg-[#1e1e1e] p-4 overflow-auto [scrollbar-width:thin] [scrollbar-color:var(--color-zinc-600)_transparent] transition-opacity duration-300 ${viewMode === "source" ? "opacity-100 z-10" : "opacity-0 pointer-events-none"}`}
+          className={`absolute inset-0 p-4 overflow-auto [scrollbar-width:thin] [scrollbar-color:var(--color-zinc-600)_transparent] transition-opacity duration-300 ${viewMode === "source" ? "opacity-100 z-10" : "opacity-0 pointer-events-none"}`}
         >
           <pre className="text-[10px] leading-relaxed font-mono text-zinc-300 whitespace-pre">
             {csharpCode.split("\n").map((line, i) => (

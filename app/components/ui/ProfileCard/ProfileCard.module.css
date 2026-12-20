@@ -4,7 +4,9 @@
   touch-action: pan-y;
 }
 
+/* 写真の後ろの光（カードの影）は出さない */
 .behind {
+  display: none;
   position: absolute;
   inset: 0;
   background: radial-gradient(
@@ -31,9 +33,6 @@
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 30px;
-  background: var(--inner-gradient);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
   overflow: hidden;
   transform-style: preserve-3d;
 }

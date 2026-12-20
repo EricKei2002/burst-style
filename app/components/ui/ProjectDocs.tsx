@@ -30,10 +30,10 @@ export default function ProjectDocs({ documentation }: ProjectDocsProps) {
         type="button"
         aria-haspopup="dialog"
         aria-expanded={isExpanded}
-        className="group w-full overflow-hidden rounded-[6px] border border-zinc-800 bg-[#0d1117] text-left transition-all hover:border-zinc-600"
+        className="group w-full overflow-hidden text-left transition-all"
         onClick={() => setIsExpanded(true)}
       >
-        <div className="border-b border-zinc-800 bg-[#010409] px-4 py-3 flex items-center justify-between">
+        <div className="px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <FiCpu className="text-zinc-400" size={18} />
             <span className="text-sm font-medium text-zinc-200">
@@ -45,11 +45,11 @@ export default function ProjectDocs({ documentation }: ProjectDocsProps) {
           </span>
         </div>
 
-        <div className="flex flex-col items-center justify-center bg-[#0d1117] p-4">
+        <div className="flex flex-col items-center justify-center p-4">
           <iframe
             src={htmlUrl}
             title="システム構成図プレビュー"
-            className="h-[60svh] sm:h-[620px] w-full rounded-lg border border-zinc-800 pointer-events-none"
+            className="h-[60svh] sm:h-[620px] w-full pointer-events-none"
             tabIndex={-1}
             aria-hidden="true"
           />
@@ -68,7 +68,7 @@ export default function ProjectDocs({ documentation }: ProjectDocsProps) {
             role="dialog"
             aria-modal="true"
             aria-label="システム構成図"
-            className="relative flex h-[95vh] w-full max-w-[98vw] flex-col overflow-hidden rounded-[6px] border border-zinc-700 bg-[#0d1117]"
+            className="relative flex h-[95vh] w-full max-w-[98vw] flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-2">
@@ -78,7 +78,7 @@ export default function ProjectDocs({ documentation }: ProjectDocsProps) {
               <button
                 autoFocus
                 onClick={() => setIsExpanded(false)}
-                className="p-2 text-zinc-400 hover:text-white bg-zinc-800/50 rounded-full transition-colors"
+                className="p-2 text-zinc-400 hover:text-white transition-colors"
                 aria-label="ダイアグラムを閉じる"
               >
                 <svg
