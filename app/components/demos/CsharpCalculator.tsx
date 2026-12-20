@@ -92,7 +92,7 @@ export default function CsharpCalculator() {
   const [viewMode, setViewMode] = useState<"design" | "source">("design");
 
   return (
-    <div className="text-on-sky w-full max-w-[320px] overflow-hidden font-mono flex flex-col">
+    <div className="text-on-sky rounded-lg bg-[rgb(7_7_11/0.72)] backdrop-blur-sm w-full max-w-[320px] overflow-hidden font-mono flex flex-col">
       {/* Title Bar & Tabs */}
       <div className="flex h-8 items-center justify-between px-3 shrink-0">
         <div className="flex items-center gap-2">

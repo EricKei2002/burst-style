@@ -153,7 +153,7 @@ function App() {
 export default App;`;
 
   return (
-    <div className="text-on-sky w-full overflow-hidden font-mono flex flex-col h-[400px]">
+    <div className="text-on-sky rounded-lg bg-[rgb(7_7_11/0.72)] backdrop-blur-sm w-full overflow-hidden font-mono flex flex-col h-[400px]">
       {/* Title Bar & Tabs */}
       <div className="flex h-8 items-center justify-between px-3 shrink-0">
         <div className="flex items-center gap-2">
