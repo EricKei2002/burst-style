@@ -300,30 +300,48 @@ function liftBone(bone: Object3D | null, root: Object3D, dy: number) {
   bone.position.add(vAxis);
 }
 
-/**
- * 腕を上げる回転の配分（上げる角度に対する割合）。GLB の腕は短く、肘が前・内側へ曲がっているので、
- * 横へ上げる（z）だけだと手が内側・下へ垂れる。前へ少し出し（x）、前腕を外へ開いて（foreY・foreZ）、
- * 手が頭の横で上を向くようにする（GLB の骨の位置から数値で確かめた配分）
- */
-type ArmMix = { x: number; foreY: number; foreZ: number };
-const ARM_L: ArmMix = { x: 0.2, foreY: 0.5, foreZ: 0.6 };
-/** 右腕はサムズアップの腕で、肘がより前へ曲がっている */
-const ARM_R: ArmMix = { x: 0.4, foreY: 0.5, foreZ: 0.3 };
+const vShoulder = new Vector3();
+const vHand = new Vector3();
+const vFrom = new Vector3();
+const vTo = new Vector3();
+const qAim = new Quaternion();
+/** 上げ始めの角度。ここまでに、アニメーションの腕の向きから目標の向きへ移し切る */
+const ARM_BLEND = 0.6;
 
-/** 腕を上げる（angle＝0 で下ろしたまま）。wiggle は前腕の振り（手を振る・踊る） */
+/**
+ * 腕を上げる（angle＝0 でアニメーションのまま、π/2＝真横、π＝真上）。wiggle は前腕の振り。
+ * GLB の腕は左右で曲がり方が違う（右はサムズアップで肘が前へ曲がる）ので、骨ごとに角度を足すと
+ * 左右で上がり方がずれる。肩→手の向きをモデルの空間で目標へ向けて、どちらの腕も同じ角度に上げる
+ */
 function raiseArm(
   upper: Object3D | null,
   fore: Object3D | null,
+  hand: Object3D | null,
   root: Object3D,
   side: number,
   angle: number,
   wiggle: number,
-  mix: ArmMix,
 ) {
-  turnBone(upper, root, AXIS_Z, side * angle);
-  turnBone(upper, root, AXIS_X, -mix.x * angle);
-  turnBone(fore, root, AXIS_Y, side * mix.foreY * angle);
-  turnBone(fore, root, AXIS_Z, side * (mix.foreZ * angle + wiggle));
+  if (upper?.parent && hand && angle > 1e-3) {
+    upper.updateWorldMatrix(true, true);
+    root.worldToLocal(upper.getWorldPosition(vShoulder));
+    root.worldToLocal(hand.getWorldPosition(vHand));
+    vFrom.subVectors(vHand, vShoulder).normalize();
+    // 体の正面の面で、真下から外へ angle だけ開いた向き（体に埋まらないよう少し前へ）
+    vTo
+      .set(side * Math.sin(angle), -Math.cos(angle), 0.3)
+      .normalize()
+      .sub(vFrom)
+      .multiplyScalar(Math.min(1, angle / ARM_BLEND))
+      .add(vFrom)
+      .normalize();
+    qAim.setFromUnitVectors(vFrom, vTo);
+    // モデルの空間の回転を、親ボーンの空間へ直して掛ける
+    quatInRoot(upper.parent, root, qParent);
+    qTmp.copy(qParent).invert().multiply(qAim).multiply(qParent);
+    upper.quaternion.premultiply(qTmp);
+  }
+  turnBone(fore, root, AXIS_Z, side * wiggle);
 }
 
 type Bones = {
@@ -332,6 +350,8 @@ type Bones = {
   armR: Object3D | null;
   foreL: Object3D | null;
   foreR: Object3D | null;
+  handL: Object3D | null;
+  handR: Object3D | null;
   footL: Object3D | null;
   footR: Object3D | null;
   /** 腕のある側（モデルの x の符号）。腕を横へ上げる回転の向きを決める */
@@ -353,6 +373,8 @@ function findBones(rig: SontaRig): Bones {
     armR: rig.bone("UpperArm_R"),
     foreL: rig.bone("Forearm_L"),
     foreR: rig.bone("Forearm_R"),
+    handL: rig.bone("Hand_L"),
+    handR: rig.bone("Hand_R"),
     footL: rig.bone("Foot_L"),
     footR: rig.bone("Foot_R"),
     sideL: side("UpperArm_L", 1),
@@ -707,20 +729,20 @@ function BuddyActor({
     raiseArm(
       bones.armL,
       bones.foreL,
+      bones.handL,
       root,
       bones.sideL,
       arms.l,
       arms.fl,
-      ARM_L,
     );
     raiseArm(
       bones.armR,
       bones.foreR,
+      bones.handR,
       root,
       bones.sideR,
       arms.r,
       arms.fr,
-      ARM_R,
     );
     liftBone(bones.footL, root, walk?.footL ?? 0);
     liftBone(bones.footR, root, walk?.footR ?? 0);
