@@ -68,6 +68,8 @@ export type SontaRigOptions = {
   animate: boolean;
   /** 不定期の瞬きを重ねる */
   blink: boolean;
+  /** Idle・サムズアップの再生速度（腕をゆっくり動かしたいとき 1 未満）。既定 1 */
+  clipSpeed?: number;
 };
 
 /** ポインターの位置（中心 0・端 ±1、x は右・y は上が正）。入力がなければ null */
@@ -82,6 +84,13 @@ export type SontaRig = {
   update(dt: number, pointer?: SontaPointer): void;
   /** サムズアップを 1 回再生して Idle に戻る。再生を始めたら true */
   thumbsUp(): boolean;
+  /**
+   * 目を閉じる量（0..1）。A_Blink の閉じた瞬間の姿勢を、この重みで重ねる。
+   * 次の update（動きを減らす設定でも呼ぶ）から効く
+   */
+  setEyesClosed(amount: number): void;
+  /** 名前で引けるボーン（全ページの Sontaくんが、手を振る・踊るなどを重ねる） */
+  bone(name: string): Object3D | null;
   dispose(): void;
 };
 
@@ -206,6 +215,29 @@ export async function createSontaRig(opts: SontaRigOptions): Promise<SontaRig> {
 
   const idle = idleClip ? mixer.clipAction(idleClip) : null;
   idle?.setLoop(LoopRepeat, Infinity).play();
+  idle?.setEffectiveTimeScale(opts.clipSpeed ?? 1);
+
+  // 目を閉じる：瞬きのクリップの複製を、閉じた瞬間（中ほど）で止めて重みだけ変える
+  // （同じクリップの瞬きの動作とは別の動作にするため複製する）
+  let eyes: AnimationAction | null = null;
+  if (blinkClip) {
+    eyes = mixer.clipAction(blinkClip.clone());
+    eyes.setLoop(LoopRepeat, Infinity);
+    eyes.time = blinkClip.duration / 2;
+    eyes.paused = true;
+    eyes.setEffectiveWeight(0);
+    eyes.play();
+  }
+  const setEyesClosed = (amount: number) => {
+    const w = Number.isFinite(amount) ? Math.min(Math.max(amount, 0), 1) : 0;
+    eyes?.setEffectiveWeight(w);
+  };
+  const boneCache = new Map<string, Object3D | null>();
+  const bone = (name: string) => {
+    if (!boneCache.has(name))
+      boneCache.set(name, root.getObjectByName(name) ?? null);
+    return boneCache.get(name) ?? null;
+  };
 
   if (!opts.animate) {
     // 最初のフレームの姿勢を当て、斜め 3/4 の向きで止める（正面にはしない）。以後は時間を進めない
@@ -213,8 +245,13 @@ export async function createSontaRig(opts: SontaRigOptions): Promise<SontaRig> {
     applyLook(root, SONTA_STATIC_LOOK);
     return {
       root,
-      update() {},
+      // 時間は進めず、同じ姿勢を当て直すだけ（ボーンに重ねた動きが積み重ならないように）
+      update() {
+        mixer.update(0);
+      },
       thumbsUp: () => false,
+      setEyesClosed,
+      bone,
       dispose() {
         mixer.stopAllAction();
         mixer.uncacheRoot(root);
@@ -227,6 +264,7 @@ export async function createSontaRig(opts: SontaRigOptions): Promise<SontaRig> {
     thumbs = mixer.clipAction(amplifyThumbsClip(thumbsClip));
     thumbs.setLoop(LoopOnce, 1);
     thumbs.clampWhenFinished = true;
+    thumbs.setEffectiveTimeScale(opts.clipSpeed ?? 1);
   }
   let blink: AnimationAction | null = null;
   const blinkLength = blinkClip?.duration ?? 0;
@@ -298,6 +336,8 @@ export async function createSontaRig(opts: SontaRigOptions): Promise<SontaRig> {
       idle.crossFadeTo(thumbs, FADE_IN_S, false);
       return true;
     },
+    setEyesClosed,
+    bone,
     dispose() {
       mixer.removeEventListener("finished", onFinished);
       mixer.stopAllAction();
