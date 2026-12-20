@@ -343,18 +343,61 @@
   }
 }
 
-/* スマホのトップで漂う Sontaくんの専用 Canvas（SontaDriftOverlay）。
-   .star-bg の外に置くので、星空の減光（--sky-weather-dim）も色かぶりも受けない。
-   z-index は veil(-40)・haze(-39)・雨と雪(-38)・濡れた地面(-37) の上、本文の下。操作は受けない */
-.sonta-overlay {
+/* 全ページに常駐する Sontaくん（SontaBuddy）。小さな枠を transform で動かす。
+   枠は操作を受けず、モデルの上の当たり判定（.sonta-buddy-hit）だけが受ける。
+   z-index は本文・ヘッダー（30）の上、スマホの下タブ（40）・モーダル（50）の下。箱・背景は付けない */
+.sonta-buddy {
   position: fixed;
-  z-index: -36;
+  left: 0;
+  top: 0;
+  z-index: 35;
   pointer-events: none;
-  contain: layout paint;
+  contain: layout size style;
+  will-change: transform;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .sonta-overlay {
-    animation: local-sky-fade-in 0.8s ease both;
+.sonta-buddy[data-ready="true"] {
+  animation: local-sky-fade-in 0.6s ease both;
+}
+.sonta-buddy-hit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.sonta-buddy-hit:active {
+  cursor: grabbing;
+}
+.sonta-buddy-glyph {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 0.875rem;
+  line-height: 1;
+  color: rgb(var(--planet-accent, 134 239 172));
+  text-shadow:
+    0 0 6px rgb(0 0 0 / 0.9),
+    0 1px 2px rgb(0 0 0 / 0.9);
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+.sonta-buddy-glyph[data-show="true"] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sonta-buddy[data-ready="true"] {
+    animation: none;
+  }
+  .sonta-buddy-glyph {
+    transition: none;
   }
 }
 
