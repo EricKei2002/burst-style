@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import {
   actionForGesture,
   BUDDY_ACTION_S,
+  BUDDY_FEET_PAD,
   BUDDY_REST,
   buddyActionPose,
+  clampFeet,
   buddyFootprint,
   buddyModelHeight,
   buddySleepPose,
@@ -240,6 +242,23 @@ function testSpots() {
   assert.equal(nearestSpot({ x: 0, y: 0 }, []), null);
 }
 
+function testFeetStayOnScreen() {
+  const vp = { width: 400, height: 800 };
+  const h = 60;
+  // 下端に置いても足の下に余白が残る
+  for (const s of buddySpots(vp, [], h, 8)) {
+    assert.ok(s.y + h * BUDDY_FEET_PAD <= vp.height - 8);
+  }
+  // 運んで画面の外へ出しても、画面の中に戻る
+  const c = clampFeet({ x: -50, y: 2000 }, h, vp);
+  assert.ok(c.x >= h * 0.55);
+  assert.ok(c.y <= vp.height - h * BUDDY_FEET_PAD);
+  const top = clampFeet({ x: 9999, y: -10 }, h, vp);
+  assert.ok(top.x <= vp.width - h * 0.55 && top.y >= h * 1.05);
+  const nan = clampFeet({ x: NaN, y: NaN }, h, vp);
+  assert.ok(Number.isFinite(nan.x) && Number.isFinite(nan.y));
+}
+
 testActionPosesStartAndEndAtRest();
 testFlipsAndSpinsComplete();
 testReducedMotionKeepsOnlySmallMoves();
@@ -249,4 +268,5 @@ testGestures();
 testIdleMotion();
 testSizes();
 testSpots();
+testFeetStayOnScreen();
 console.log("sontaBuddy tests passed");

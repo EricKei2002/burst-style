@@ -68,6 +68,8 @@ export type SontaRigOptions = {
   animate: boolean;
   /** 不定期の瞬きを重ねる */
   blink: boolean;
+  /** Idle・サムズアップの再生速度（腕をゆっくり動かしたいとき 1 未満）。既定 1 */
+  clipSpeed?: number;
 };
 
 /** ポインターの位置（中心 0・端 ±1、x は右・y は上が正）。入力がなければ null */
@@ -213,6 +215,7 @@ export async function createSontaRig(opts: SontaRigOptions): Promise<SontaRig> {
 
   const idle = idleClip ? mixer.clipAction(idleClip) : null;
   idle?.setLoop(LoopRepeat, Infinity).play();
+  idle?.setEffectiveTimeScale(opts.clipSpeed ?? 1);
 
   // 目を閉じる：瞬きのクリップの複製を、閉じた瞬間（中ほど）で止めて重みだけ変える
   // （同じクリップの瞬きの動作とは別の動作にするため複製する）
@@ -261,6 +264,7 @@ export async function createSontaRig(opts: SontaRigOptions): Promise<SontaRig> {
     thumbs = mixer.clipAction(amplifyThumbsClip(thumbsClip));
     thumbs.setLoop(LoopOnce, 1);
     thumbs.clampWhenFinished = true;
+    thumbs.setEffectiveTimeScale(opts.clipSpeed ?? 1);
   }
   let blink: AnimationAction | null = null;
   const blinkLength = blinkClip?.duration ?? 0;

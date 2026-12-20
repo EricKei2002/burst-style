@@ -7,7 +7,6 @@ import ShaderPageTransition from "./components/visuals/ShaderPageTransition";
 // StarBackground・MouseTrailはクライアントラッパー内でdynamic（ssr:false）取り込み
 import ClientVisuals from "./components/visuals/ClientVisuals";
 import LocalSky from "./components/visuals/LocalSky";
-import SkipToWork from "./components/ui/SkipToWork";
 // 全ページに常駐する Sontaくん（three・GLB は最初の操作か空き時間まで読み込まない）
 import SontaBuddyLoader from "./components/visuals/SontaBuddyLoader";
 import { homeSectionInitScript } from "./lib/homeSections";
@@ -106,12 +105,11 @@ export default function RootLayout({
         <ShaderPageTransition />
         <SmoothScroll>
           <LocaleProvider>
-            <SkipToWork />
             <main className="min-h-screen w-full">{children}</main>
           </LocaleProvider>
         </SmoothScroll>
         {/* 空のレイヤーは z-index が負なので DOM の位置は見た目に関係しない。
-            左下の計器ボタンが Tab 順でスキップリンクより先に来ないよう、末尾に置く */}
+            左下の計器ボタンが Tab 順で本文より先に来ないよう、末尾に置く */}
         <LocalSky />
         {/* ページを移動しても消えないよう layout に置く。装飾なので読み上げ・Tab 順には入らない */}
         <SontaBuddyLoader />

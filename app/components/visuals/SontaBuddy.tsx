@@ -23,6 +23,7 @@ import {
   buddyModelHeight,
   buddySleepPose,
   buddySpots,
+  clampFeet,
   classifyRelease,
   clampZoom,
   homeSpot,
@@ -52,7 +53,7 @@ import { createSontaRig, trackPointer, type SontaRig } from "./sontaRig";
  * 描画範囲（モデルの単位。足元 y=0、高さ 1.22）。跳ねる・宙返り・腕を上げる分だけ上に余白をとる。
  * 横は腕を広げた幅と、回転したときの奥行き
  */
-const FRAME = { left: -1, right: 1, bottom: -0.12, top: 2.5 };
+const FRAME = { left: -1.3, right: 1.3, bottom: -0.12, top: 2.5 };
 const FRAME_W = FRAME.right - FRAME.left;
 const FRAME_H = FRAME.top - FRAME.bottom;
 /** 体の中心（宙返り・回転の支点） */
@@ -71,6 +72,12 @@ const MIN_TOUCH_TARGET = 44;
 const DRAG_YAW_PER_PX = 0.014;
 const DRAG_PITCH_PER_PX = 0.006;
 const DRAG_PITCH_MAX = 0.55;
+/** Idle・サムズアップのクリップの再生速度（腕の振りを落ち着かせる） */
+const ARM_CLIP_SPEED = 0.55;
+/** 腕の角度が目標へ近づく速さ（1/秒）。大きく速い振りをなめらかに丸める */
+const ARM_FOLLOW = 7;
+/** 置いてから、ふさがれた場所を離れるまでの猶予（ms） */
+const DROP_HOLD_MS = 2500;
 /** ドラッグを離してから正面へ戻り始めるまで（秒） */
 const SPRING_DELAY_S = 1.2;
 
@@ -131,6 +138,14 @@ type Gesture = {
   pinchDist: number;
   pinchZoom: number;
   pinched: boolean;
+  /** 2 本指のひねりの、始めの角度と体の向き */
+  pinchAngle: number;
+  pinchYaw: number;
+  /** つかんだときの足元（運ぶ） */
+  feetX: number;
+  feetY: number;
+  /** 運んでいる（ドラッグ＆ドロップ）。Shift を押しながらのドラッグは回す */
+  carrying: boolean;
 };
 
 /** 描画ループと DOM のイベントで共有する状態（React の再描画はしない） */
@@ -167,6 +182,13 @@ type Ctl = {
   pointers: Map<number, Pointer>;
   gesture: Gesture | null;
   lastTap: { x: number; y: number; at: number } | null;
+  /** 運んでいる間の横の速さ（px/秒）と、それによる体の傾き */
+  carryVx: number;
+  /** いま当てている腕の角度（目標の姿勢へなめらかに追う） */
+  arms: { l: number; r: number; fl: number; fr: number };
+  carryRoll: number;
+  /** 置いた時刻。少しの間は、置いた場所から動かない */
+  droppedAt: number;
   /** 描画を 1 枚進めてほしい（動きを減らす設定の demand 描画） */
   kick: (() => void) | null;
   rig: SontaRig | null;
@@ -203,6 +225,10 @@ function createCtl(reduced: boolean): Ctl {
     pointers: new Map(),
     gesture: null,
     lastTap: null,
+    carryVx: 0,
+    arms: { l: 0, r: 0, fl: 0, fr: 0 },
+    carryRoll: 0,
+    droppedAt: -Infinity,
     kick: null,
     rig: null,
   };
@@ -263,7 +289,12 @@ function turnBone(
 
 /** bone を、モデルの空間で上へ dy だけ動かす */
 function liftBone(bone: Object3D | null, root: Object3D, dy: number) {
-  if (!bone || !bone.parent || Math.abs(dy) < 1e-5) return;
+  if (!bone || !bone.parent) return;
+  // アニメーションは足の位置を毎フレーム書き戻さないので、元の位置からのずれとして置く（足すと溜まって飛んでいく）
+  const rest = ((bone.userData.restPosition as Vector3 | undefined) ??=
+    bone.position.clone());
+  bone.position.copy(rest);
+  if (Math.abs(dy) < 1e-5) return;
   quatInRoot(bone.parent, root, qParent).invert();
   vAxis.set(0, dy, 0).applyQuaternion(qParent);
   bone.position.add(vAxis);
@@ -402,7 +433,11 @@ function BuddyActor({
     const ctl = ctlRef.current;
     let cancelled = false;
     let made: SontaRig | null = null;
-    createSontaRig({ animate: !ctl.reduced, blink: !ctl.reduced })
+    createSontaRig({
+      animate: !ctl.reduced,
+      blink: !ctl.reduced,
+      clipSpeed: ARM_CLIP_SPEED,
+    })
       .then((r) => {
         if (cancelled) {
           r.dispose();
@@ -586,16 +621,35 @@ function BuddyActor({
     }
 
     // --- 姿勢を組み立てる
-    const pose: BuddyPose = ctl.action
+    let pose: BuddyPose = ctl.action
       ? buddyActionPose(ctl.action.name, ctl.action.t, ctl.reduced)
       : ctl.sleepT !== null
         ? buddySleepPose(ctl.sleepT)
         : BUDDY_REST;
+    // 運ばれている：ばんざいして、動かす向きと逆へ揺れる（振り子）
+    const carrying = ctl.gesture?.carrying === true;
+    const rollGoal = carrying
+      ? Math.max(-0.5, Math.min(0.5, -ctl.carryVx * 0.0012))
+      : 0;
+    ctl.carryRoll += (rollGoal - ctl.carryRoll) * (1 - Math.exp(-8 * dt));
+    ctl.carryVx *= Math.exp(-6 * dt);
+    if (carrying) {
+      pose = {
+        ...pose,
+        armL: Math.max(pose.armL, 2.3),
+        armR: Math.max(pose.armR, 2.3),
+        headPitch: pose.headPitch - 0.15,
+        glyph: pose.glyph ?? "わっ",
+      };
+      animating = true;
+    }
+    if (ctl.reduced) ctl.carryRoll = 0;
+    else pose = { ...pose, roll: pose.roll + ctl.carryRoll };
     const t = elapsed.current;
     const walk = walking ? walkCycle(ctl.walkPhase) : null;
     // ふわふわ（宇宙なので、立っていても少し浮き沈みする）。漂う間は大きめ
     const floatAmp =
-      ctl.reduced || ctl.sleepT !== null
+      ctl.reduced || ctl.sleepT !== null || carrying
         ? 0
         : ctl.target && ctl.moveMode === "float"
           ? 0.09
@@ -638,13 +692,25 @@ function BuddyActor({
 
     // ボーン：腕を上げる・振る、足を上げる、頭を向ける
     const root = rig.root;
+    const arms = ctl.arms;
+    const follow = 1 - Math.exp(-ARM_FOLLOW * dt);
+    arms.l += (pose.armL - arms.l) * follow;
+    arms.r += (pose.armR - arms.r) * follow;
+    arms.fl += (pose.forearmL - arms.fl) * follow;
+    arms.fr += (pose.forearmR - arms.fr) * follow;
+    if (
+      Math.abs(pose.armL - arms.l) + Math.abs(pose.armR - arms.r) > 1e-3 ||
+      Math.abs(pose.forearmL - arms.fl) + Math.abs(pose.forearmR - arms.fr) >
+        1e-3
+    )
+      animating = true;
     raiseArm(
       bones.armL,
       bones.foreL,
       root,
       bones.sideL,
-      pose.armL,
-      pose.forearmL,
+      arms.l,
+      arms.fl,
       ARM_L,
     );
     raiseArm(
@@ -652,14 +718,12 @@ function BuddyActor({
       bones.foreR,
       root,
       bones.sideR,
-      pose.armR,
-      pose.forearmR,
+      arms.r,
+      arms.fr,
       ARM_R,
     );
-    if (walk) {
-      liftBone(bones.footL, root, walk.footL);
-      liftBone(bones.footR, root, walk.footR);
-    }
+    liftBone(bones.footL, root, walk?.footL ?? 0);
+    liftBone(bones.footR, root, walk?.footR ?? 0);
     const lookYaw = ctl.lookT !== null ? lookAroundYaw(ctl.lookT) : 0;
     turnBone(bones.head, root, AXIS_Y, pose.headYaw + lookYaw);
     turnBone(bones.head, root, AXIS_X, pose.headPitch);
@@ -850,7 +914,10 @@ export default function SontaBuddy() {
         ctl.target = null;
       } else if (!ctl.feet) {
         ctl.feet = homeSpot(spots);
-      } else if (!ctl.gesture) {
+      } else if (
+        !ctl.gesture &&
+        performance.now() - ctl.droppedAt > DROP_HOLD_MS
+      ) {
         const goal = ctl.target ?? ctl.feet;
         // 本文に空きが無いときは、右下（スマホは下タブの上）の決まった場所で待つ
         const home = ctl.parked ? homeSpot(spots) : null;
@@ -952,6 +1019,10 @@ export default function SontaBuddy() {
       setModelPx(Math.round(ctl.baseH * ctl.zoom));
       ctl.kick?.();
     };
+    const pinchAngle = () => {
+      const [a, b] = [...ctl.pointers.values()];
+      return a && b ? Math.atan2(b.y - a.y, b.x - a.x) : 0;
+    };
     const pinchDistance = () => {
       const [a, b] = [...ctl.pointers.values()];
       return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
@@ -986,6 +1057,11 @@ export default function SontaBuddy() {
           pinchDist: 0,
           pinchZoom: ctl.liveZoom,
           pinched: false,
+          pinchAngle: 0,
+          pinchYaw: ctl.dragYaw,
+          feetX: ctl.feet?.x ?? e.clientX,
+          feetY: ctl.feet?.y ?? e.clientY,
+          carrying: false,
         };
         ctl.target = null;
         window.clearTimeout(longTimer);
@@ -997,8 +1073,11 @@ export default function SontaBuddy() {
         }, LONG_PRESS_MS);
       } else if (ctl.pointers.size === 2 && ctl.gesture) {
         ctl.gesture.pinched = true;
+        ctl.gesture.carrying = false;
         ctl.gesture.pinchDist = pinchDistance();
         ctl.gesture.pinchZoom = ctl.liveZoom;
+        ctl.gesture.pinchAngle = pinchAngle();
+        ctl.gesture.pinchYaw = ctl.dragYaw;
         window.clearTimeout(longTimer);
       }
       ctl.kick?.();
@@ -1016,6 +1095,12 @@ export default function SontaBuddy() {
           ctl.liveZoom = clampZoom(
             g.pinchZoom * (pinchDistance() / g.pinchDist),
           );
+          // 2 本指でひねると回る
+          let turn = pinchAngle() - g.pinchAngle;
+          if (turn > Math.PI) turn -= Math.PI * 2;
+          if (turn < -Math.PI) turn += Math.PI * 2;
+          ctl.dragYaw = g.pinchYaw + turn * 1.5;
+          ctl.sinceRelease = 0;
         }
         ctl.kick?.();
         return;
@@ -1027,7 +1112,23 @@ export default function SontaBuddy() {
         g.moved = true;
         window.clearTimeout(longTimer);
       }
-      if (g.moved) {
+      if (g.moved && !e.shiftKey) {
+        // ドラッグ＆ドロップ：つかんだ位置からのずれだけ足元を動かす（画面の中に収める）
+        g.carrying = true;
+        ctl.sleepT = null;
+        ctl.sleepAfterAction = false;
+        const dtMs = Math.max(1, e.timeStamp - g.lastT);
+        ctl.carryVx = ((e.clientX - g.lastX) / dtMs) * 1000;
+        ctl.feet = clampFeet(
+          {
+            x: g.feetX + (e.clientX - g.startX),
+            y: g.feetY + (e.clientY - g.startY),
+          },
+          ctl.baseH,
+          ctl.viewport,
+        );
+      } else if (g.moved) {
+        // Shift を押しながらのドラッグ：回す
         const dx = e.clientX - g.lastX;
         const dy = e.clientY - g.lastY;
         const dtMs = Math.max(1, e.timeStamp - g.lastT);
@@ -1057,6 +1158,14 @@ export default function SontaBuddy() {
       ctl.lastActivity = performance.now();
       if (g.pinched) {
         commitZoom();
+        return;
+      }
+      if (g.carrying) {
+        // 置いた：着地して、少しの間はそこにいる
+        ctl.droppedAt = performance.now();
+        ctl.idleIn = 4 + Math.random() * 3;
+        startAction(ctl, "land");
+        ctl.kick?.();
         return;
       }
       if (e.type === "pointercancel" || g.longFired) return;

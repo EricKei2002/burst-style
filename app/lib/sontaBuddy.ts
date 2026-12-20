@@ -39,22 +39,24 @@ export type BuddyAction =
   | "thumbsUp"
   | "bow"
   | "yawn"
-  | "wake";
+  | "wake"
+  | "land";
 
 /** 各リアクションの長さ（秒） */
 export const BUDDY_ACTION_S: Readonly<Record<BuddyAction, number>> = {
   jump: 0.9,
   superJump: 1.3,
-  wave: 1.8,
+  wave: 2.6,
   surprise: 1.1,
   spinLeft: 1.0,
   spinRight: 1.0,
   backflip: 1.25,
   dance: 3.2,
-  thumbsUp: 2,
+  thumbsUp: 3,
   bow: 1.4,
   yawn: 2.6,
   wake: 0.9,
+  land: 0.6,
 };
 
 /** タップ（クリック）で選ぶリアクション。同じものが続かないように選ぶ */
@@ -166,9 +168,10 @@ export function buddyActionPose(
       break;
     }
     case "wave": {
-      const up = smoothstep(0, 0.3, t) * (1 - smoothstep(1.45, 1.8, t));
+      // 腕はゆっくり上げ下ろしし、手首から先を 1 秒に 1.3 往復だけ振る
+      const up = smoothstep(0, 0.55, t) * (1 - smoothstep(2.05, 2.6, t));
       p.armR = 145 * DEG * up;
-      p.forearmR = 28 * DEG * Math.sin(t * tau * 2.6) * up;
+      p.forearmR = 28 * DEG * Math.sin(t * tau * 1.3) * up;
       p.headRoll = 8 * DEG * up;
       p.roll = -3 * DEG * up;
       p.glyph = "Hi!";
@@ -211,10 +214,13 @@ export function buddyActionPose(
       p.squashY = 1 - 0.04 * Math.abs(Math.cos(beat * Math.PI)) * env;
       p.roll = 10 * DEG * s * env;
       p.spinY = 22 * DEG * Math.sin(beat * Math.PI * 0.5) * env;
-      p.armL = (100 + 50 * s) * DEG * env;
-      p.armR = (100 - 50 * s) * DEG * env;
-      p.forearmL = 30 * DEG * Math.cos(beat * Math.PI) * env;
-      p.forearmR = -30 * DEG * Math.cos(beat * Math.PI) * env;
+      // 腕は体の拍の半分の速さで振る（振り回して見えないように）
+      const armS = Math.sin(beat * Math.PI * 0.5);
+      const armC = Math.cos(beat * Math.PI * 0.5);
+      p.armL = (100 + 45 * armS) * DEG * env;
+      p.armR = (100 - 45 * armS) * DEG * env;
+      p.forearmL = 25 * DEG * armC * env;
+      p.forearmR = -25 * DEG * armC * env;
       p.headRoll = -8 * DEG * s * env;
       p.glyph = "♪♫";
       break;
@@ -241,6 +247,16 @@ export function buddyActionPose(
       p.lean = -5 * DEG * s;
       p.eyesClosed = 0.8 * s;
       p.glyph = "~o~";
+      break;
+    }
+    case "land": {
+      // 運ばれて置かれた：着地で縮んで、少し跳ね返る
+      const squish = bump(0, 0.25, t);
+      const rebound = bump(0.2, 0.5, t);
+      p.squashY = 1 - 0.14 * squish + 0.04 * rebound;
+      p.hop = 0.05 * rebound;
+      p.armL = p.armR = 50 * DEG * bump(0, 0.5, t);
+      p.glyph = "!";
       break;
     }
     case "wake": {
@@ -420,6 +436,22 @@ export function actionForGesture(kind: GestureKind): BuddyAction {
 /** ズームの範囲（基本の大きさに対する倍率） */
 export const BUDDY_ZOOM_MIN = 0.6;
 export const BUDDY_ZOOM_MAX = 2.2;
+/** 運んでいる足元を、画面の中（足が切れない範囲）に収める */
+export function clampFeet(
+  feet: FeetPoint,
+  h: number,
+  viewport: Viewport,
+): FeetPoint {
+  const halfW = h * 0.55;
+  const minX = Math.min(halfW, viewport.width / 2);
+  const maxX = Math.max(viewport.width - halfW, minX);
+  const minY = Math.min(h * 1.05, viewport.height);
+  const maxY = Math.max(viewport.height - h * BUDDY_FEET_PAD, minY);
+  const x = Number.isFinite(feet.x) ? feet.x : viewport.width / 2;
+  const y = Number.isFinite(feet.y) ? feet.y : viewport.height / 2;
+  return { x: clamp(x, minX, maxX), y: clamp(y, minY, maxY) };
+}
+
 export function clampZoom(z: number): number {
   return Number.isFinite(z) ? clamp(z, BUDDY_ZOOM_MIN, BUDDY_ZOOM_MAX) : 1;
 }
@@ -444,13 +476,19 @@ export function buddyModelHeight(vw: number, vh: number): number {
  * 足元 feet・モデルの高さ h のときに、本文と重ならないようにする範囲。
  * 腕を広げた幅（高さの約 1.1 倍）と、高さ（頭の上まで）
  */
+/**
+ * 足元の下にとる余白（モデルの高さに対する割合）。足の輪郭・着地の縮み・画面の下端の欠け
+ * （ブラウザのツールバー・ドックなど）で足が切れないように、画面の端・障害物から離す
+ */
+export const BUDDY_FEET_PAD = 0.15;
+
 export function buddyFootprint(feet: FeetPoint, h: number): Rect {
   const halfW = h * 0.55;
   return {
     left: feet.x - halfW,
     right: feet.x + halfW,
     top: feet.y - h * 1.05,
-    bottom: feet.y,
+    bottom: feet.y + h * BUDDY_FEET_PAD,
   };
 }
 
@@ -504,7 +542,8 @@ export function buddySpots(
     xs.push(Math.ceil(x));
   const xEnd = Math.floor(vw - halfW - gap);
   if (xs.length && xs[xs.length - 1] !== xEnd) xs.push(xEnd);
-  for (let y = vh - gap; y >= h * 1.05 + gap; y -= step) ys.push(Math.floor(y));
+  for (let y = vh - gap - h * BUDDY_FEET_PAD; y >= h * 1.05 + gap; y -= step)
+    ys.push(Math.floor(y));
   // 画面の外へはみ出す障害物は、画面の内側だけにする
   const blockers = obstacles.filter(
     (o) => o.right > 0 && o.left < vw && o.bottom > 0 && o.top < vh,
