@@ -4,21 +4,6 @@
   touch-action: pan-y;
 }
 
-/* 写真の後ろの光（カードの影）は出さない */
-.behind {
-  display: none;
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    circle at var(--pointer-x) var(--pointer-y),
-    var(--behind-glow-color) 0%,
-    transparent var(--behind-glow-size)
-  );
-  filter: blur(50px) saturate(1.1);
-  opacity: calc(0.8 * var(--card-opacity, 1));
-  z-index: 10;
-}
-
 .shell {
   position: relative;
   width: 100%;

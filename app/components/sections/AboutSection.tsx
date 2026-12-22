@@ -879,7 +879,6 @@ export default function AboutSection() {
                 name="Eric Kei"
                 title="Creative Developer"
                 className="w-full max-w-[500px] aspect-4/5 lg:h-full lg:max-h-[600px]"
-                innerGradient="linear-gradient(145deg, #18181b 0%, #09090b 100%)"
                 backgroundImageUrl="/childhood.jpg"
                 growthImages={["/profile-mid.jpg", "/profile-new.jpg"]}
               />

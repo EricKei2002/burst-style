@@ -8,7 +8,6 @@ export type PlanetBackdrop =
 
 export type PlanetTheme = {
   id: string;
-  section: HomeSection | null;
   backdrop: PlanetBackdrop;
   /** 以下は背景画像の読み込み中・失敗時に見せるグラデーションの色 */
   skyTop: Rgb;
@@ -20,7 +19,6 @@ export type PlanetTheme = {
 /** Projects セクション：航路の工房（サイトのフクシア／シアン） */
 const PROJECTS: PlanetTheme = {
   id: "projects",
-  section: "projects",
   backdrop: "projects",
   skyTop: [8, 4, 12],
   skyHorizon: [118, 45, 125],
@@ -31,7 +29,6 @@ const PROJECTS: PlanetTheme = {
 /** About セクション：琥珀の居住地（人となり・経歴） */
 const ABOUT: PlanetTheme = {
   id: "about",
-  section: "about",
   backdrop: "about",
   skyTop: [12, 6, 4],
   skyHorizon: [160, 76, 40],
@@ -42,7 +39,6 @@ const ABOUT: PlanetTheme = {
 /** Contact セクション：交信の谷 */
 const CONTACT: PlanetTheme = {
   id: "contact",
-  section: "contact",
   backdrop: "contact",
   skyTop: [6, 7, 18],
   skyHorizon: [60, 66, 154],
@@ -53,7 +49,6 @@ const CONTACT: PlanetTheme = {
 /** 404：未踏の灰月 */
 const UNCHARTED: PlanetTheme = {
   id: "uncharted",
-  section: null,
   backdrop: "404",
   skyTop: [3, 3, 6],
   skyHorizon: [24, 23, 27],
