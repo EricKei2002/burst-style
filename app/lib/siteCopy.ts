@@ -183,10 +183,6 @@ export function buildSiteCopy(locale: Locale) {
         en: "What would you like to say?",
         ja: "お問い合わせ内容をご入力ください...",
       }),
-      securityLoading: pick(locale, {
-        en: "SECURITY CHECK LOADING...",
-        ja: "セキュリティ確認を読み込み中...",
-      }),
       turnstileDisabled: pick(locale, {
         en: "Turnstile disabled: set NEXT_PUBLIC_TURNSTILE_SITE_KEY (local: .env.local, production: Vercel env).",
         ja: "Turnstile 未設定: NEXT_PUBLIC_TURNSTILE_SITE_KEY を設定してください（ローカルは .env.local、本番は Vercel の環境変数）。",

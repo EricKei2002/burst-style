@@ -61,8 +61,7 @@
 
 @media (max-width: 767px) {
   /* GSAPのopacity:0アニメーションをバイパスしてLCP改善 */
-  .title-char,
-  .loading-text {
+  .title-char {
     opacity: 1 !important;
   }
 }
@@ -77,8 +76,7 @@
     scroll-behavior: auto !important;
   }
 
-  .title-char,
-  .loading-text {
+  .title-char {
     opacity: 1 !important;
     transform: none !important;
   }

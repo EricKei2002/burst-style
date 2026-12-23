@@ -5,15 +5,10 @@ import Image from "next/image";
 import { GithubIcon, WantedlyIcon } from "../BrandIcons";
 import styles from "./ProfileCard.module.css";
 
-const DEFAULT_INNER_GRADIENT =
-  "linear-gradient(145deg, #18181b 0%, #27272a 100%)";
-
 interface ProfileCardProps {
   name?: string;
   title?: string;
   className?: string;
-  innerGradient?: string;
-  behindGlowColor?: string;
   backgroundImageUrl?: string;
 }
 
@@ -33,8 +28,6 @@ export default function ProfileCard({
   name = "Eric Kei",
   title = "Creative Developer",
   className = "",
-  innerGradient = DEFAULT_INNER_GRADIENT,
-  behindGlowColor = "rgba(232, 121, 249, 0.4)", // フクシア色の色合い
   backgroundImageUrl,
   growthImages = [],
 }: ProfileCardProps & { growthImages?: string[] }) {
@@ -164,15 +157,11 @@ export default function ProfileCard({
       className={`${styles.wrapper} ${className}`}
       style={
         {
-          "--inner-gradient": innerGradient,
-          "--behind-glow-color": behindGlowColor,
-          "--behind-glow-size": "60%",
           "--pointer-x": "50%",
           "--pointer-y": "50%",
         } as React.CSSProperties
       }
     >
-      <div className={styles.behind} />
       <div ref={shellRef} className={styles.shell}>
         <div className={styles.card}>
           <div className={styles.inside}>
