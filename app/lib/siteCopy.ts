@@ -1,6 +1,6 @@
 export type Locale = "en" | "ja";
 
-export function pick(locale: Locale, pair: Record<Locale, string>): string {
+function pick(locale: Locale, pair: Record<Locale, string>): string {
   return pair[locale];
 }
 

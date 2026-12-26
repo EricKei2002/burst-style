@@ -41,7 +41,7 @@ export function solarElevation(date: Date, lat: number, lon: number): number {
 const SUNSET_ELEVATION = -0.833;
 /** 夕方の色を保つ高度と、日没後に保つ時間（分）・そのあと夜へ移る時間（分） */
 export const EVENING_HOLD_ELEVATION = 3.5;
-export const EVENING_HOLD_MINUTES = 125;
+const EVENING_HOLD_MINUTES = 125;
 const EVENING_RELEASE_MINUTES = 30;
 
 export type SkyLook = {
