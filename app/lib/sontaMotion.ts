@@ -27,13 +27,6 @@ export function nextBlinkDelay(random: () => number = Math.random): number {
   return BLINK_MIN_S + (BLINK_MAX_S - BLINK_MIN_S) * r;
 }
 
-/** 線形 RGB（0..1）を sRGB の 0..255 にする（色の確認用） */
-export function linearToSrgb255(c: number): number {
-  const v = Math.min(Math.max(c, 0), 1);
-  const s = v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
-  return Math.round(s * 255);
-}
-
 // ---------------------------------------------------------------------------
 // 向き（斜め 3/4・左右のスイング・ポインター追従）
 //

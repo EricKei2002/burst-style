@@ -533,15 +533,12 @@ html {
    惑星ごとの色は <html data-home-section> と詳細ページの [data-planet] で切り替える */
 :root {
   --planet-accent: 240 171 252;
-  --planet-accent-2: 103 232 249;
 }
 :root[data-home-section="about"] {
   --planet-accent: 252 211 77;
-  --planet-accent-2: 253 186 116;
 }
 :root[data-home-section="contact"] {
   --planet-accent: 165 180 252;
-  --planet-accent-2: 196 181 253;
 }
 /* 見出しや本文のまとまり。カードの背景・枠・角丸・影は敷かず、宇宙や惑星の背景に文字を直接載せる。
    明るい惑星の上でも読めるよう、文字の影だけ落とす */

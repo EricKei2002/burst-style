@@ -5,7 +5,6 @@ import {
   composeLook,
   createLookState,
   damp,
-  linearToSrgb255,
   nextBlinkDelay,
   POINTER_PITCH_CAP,
   POINTER_YAW_CAP,
@@ -41,25 +40,6 @@ for (let i = 0; i < 200; i++) {
   const d = nextBlinkDelay();
   assert(d >= BLINK_MIN_S && d <= BLINK_MAX_S, `blink random in range: ${d}`);
 }
-
-// GLB の色（線形）→ sRGB の期待値
-assert(linearToSrgb255(0) === 0 && linearToSrgb255(1) === 255, "srgb ends");
-const srgb = (rgb: number[]) => rgb.map(linearToSrgb255).join(",");
-assert(
-  srgb([0.9734452962875366, 0.9734452962875366, 0.8796223998069763]) ===
-    "252,252,241",
-  "M_Body",
-);
-assert(
-  srgb([0.9734452962875366, 0.9822505712509155, 0.9301108717918396]) ===
-    "252,253,247",
-  "M_Cream",
-);
-assert(
-  srgb([0.011612244881689548, 0.33716362714767456, 0.4564110338687897]) ===
-    "28,157,180",
-  "M_Button",
-);
 
 // ---- 向き ----
 const DEG = Math.PI / 180;
