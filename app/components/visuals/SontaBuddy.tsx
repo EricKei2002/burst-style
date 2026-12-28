@@ -99,7 +99,7 @@ const AVOID_SELECTOR = [
 /** 本文に空きが無いとき（スマホの長い文章など）でも避ける、画面に固定された部品 */
 const FIXED_SELECTOR = "[data-sonta-avoid], header, nav, [role=dialog]";
 
-type Obstacles = { all: Rect[]; fixed: Rect[] };
+type Obstacles = { all: Rect[] };
 
 function measure(selector: string, own: Element | null, vp: Viewport): Rect[] {
   const out: Rect[] = [];
@@ -127,7 +127,7 @@ function visibleViewport(): Viewport {
   };
 }
 
-type Pointer = { id: number; x: number; y: number };
+type Pointer = { x: number; y: number };
 
 type Gesture = {
   startX: number;
@@ -204,7 +204,7 @@ function createCtl(reduced: boolean): Ctl {
     baseH: 0,
     zoom: 1,
     liveZoom: 1,
-    obstacles: { all: [], fixed: [] },
+    obstacles: { all: [] },
     spots: [],
     parked: false,
     feet: null,
@@ -977,7 +977,7 @@ export default function SontaBuddy() {
       const own = boxRef.current;
       const all = measure(AVOID_SELECTOR, own, vp);
       const fixed = measure(FIXED_SELECTOR, own, vp);
-      ctl.obstacles = { all, fixed };
+      ctl.obstacles = { all };
       let spots = buddySpots(vp, all, baseH, GAP);
       ctl.parked = spots.length === 0;
       if (ctl.parked) spots = buddySpots(vp, fixed, baseH, GAP);
@@ -1107,7 +1107,6 @@ export default function SontaBuddy() {
       e.stopPropagation();
       ctl.lastActivity = performance.now();
       ctl.pointers.set(e.pointerId, {
-        id: e.pointerId,
         x: e.clientX,
         y: e.clientY,
       });

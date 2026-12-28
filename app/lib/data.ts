@@ -7,7 +7,7 @@ export interface Project {
   siteUrl?: string;
   githubUrl?: string;
   tags: string[];
-  techStack: { name: string; icon?: string }[];
+  techStack: { name: string }[];
   challenges: { title: string; description: string }[];
   improvements: { title: string; description: string }[];
   documentation: {
