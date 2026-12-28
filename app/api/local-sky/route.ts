@@ -32,7 +32,6 @@ type OpenMeteoCurrent = {
   current?: {
     weather_code?: number;
     cloud_cover?: number;
-    is_day?: number;
   };
 };
 
@@ -64,7 +63,7 @@ export async function GET(request: Request) {
     const url = new URL("https://api.open-meteo.com/v1/forecast");
     url.searchParams.set("latitude", String(roundCoord(lat)));
     url.searchParams.set("longitude", String(roundCoord(lon)));
-    url.searchParams.set("current", "weather_code,cloud_cover,is_day");
+    url.searchParams.set("current", "weather_code,cloud_cover");
 
     try {
       const res = await fetch(url, {
