@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export type GeekBulletTone = "fuchsia" | "blue" | "green" | "red";
+type GeekBulletTone = "fuchsia" | "blue" | "green" | "red";
 
 export type GeekEnglishBlock = {
   lead: string;

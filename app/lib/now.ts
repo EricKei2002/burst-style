@@ -13,9 +13,9 @@ const REQUEST_TIMEOUT_MS = 8000;
 
 const NOW_REVALIDATE_SECONDS = 600;
 
-export type NowStatus = "ok" | "empty" | "error";
+type NowStatus = "ok" | "empty" | "error";
 
-export type NowCommit = {
+type NowCommit = {
   sha: string;
   message: string;
   url: string;
