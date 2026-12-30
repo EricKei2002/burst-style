@@ -46,7 +46,7 @@ export default function Header({
   const tickRef = useRef<HTMLLIElement>(null);
 
   // 実際のヘッダーの高さを --header-h に入れる。html の scroll-padding-top がこれを使い、
-  // アンカー・スキップリンク・フォーカス移動の行き先がヘッダーの下に隠れないようにする。
+  // アンカー・フォーカス移動の行き先がヘッダーの下に隠れないようにする。
   // JS 無しのときは globals.css の固定値に戻る
   useLayoutEffect(() => {
     const header = headerRef.current;
@@ -68,7 +68,7 @@ export default function Header({
   }, []);
 
   // 少しでもスクロールしたら <html data-header-solid> を付け、ヘッダーを不透明のバーにする。
-  // 透明になるのは CSS 側で「Home セクション かつ data-header-solid 無し」のときだけ
+  // 透明になるのは CSS 側で data-header-solid が無いとき（ページ先頭、どのセクションでも）だけ
   useLayoutEffect(() => {
     const root = document.documentElement;
     const update = () => {
@@ -122,7 +122,7 @@ export default function Header({
   return (
     // 上端から下端まで不透明のバー（.site-header）。外側に余白（margin）を作らず、
     // 2 枚のパネルの間や上の余白から本文が透けないようにする。
-    // Home の先頭だけ CSS がバーを透明にし、パネルの周りに星空を見せる
+    // ページ先頭（どのセクションでも）だけ CSS がバーを透明にし、後ろの背景を見せる
     <header
       ref={headerRef}
       data-sonta-avoid=""

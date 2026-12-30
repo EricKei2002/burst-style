@@ -29,7 +29,7 @@ import {
 
 /**
  * Sontaくん GLB の共通ローダーと、アニメーションの組み立て。
- * 作品ページ（SontaShowcaseCanvas）とトップの宇宙背景（SontaDrift）の両方がここを使う。
+ * 作品ページ（SontaShowcaseCanvas）と全ページ常駐の Sontaくん（SontaBuddy）の両方がここを使う。
  * - GLTFLoader は使うときに動的 import し、GLB の取得はページ内で 1 回だけ（Promise を共有）
  * - 材質は KHR_materials_unlit → MeshBasicMaterial。toneMapped=false にして、
  *   どのレンダラー（ACES / Neutral / トーンマップなし）でも GLB の色のまま出す

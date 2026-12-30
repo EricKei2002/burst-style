@@ -20,10 +20,6 @@ Next.js 16 (App Router) のパフォーマンスと、Three.js / GSAP による�
 - **Warp Effect**: ページ遷移時に全画面シェーダーのワープで画面を覆い、切り替えの瞬間を隠します。WebGL が使えないときや動きを減らす設定では、覆わずにそのまま切り替えます。
 - **Seamless Navigation**: `Zustand` による状態管理でルーティングとワープの再生を同期します。
 
-### 3. パフォーマンス最適化 (Smart Boot Sequence)
-
-- **Session Awareness**: 初回訪問時の「Boot Sequence（起動演出）」をセッションストレージで管理。2回目以降のアクセスや戻る操作時は演出をスキップし、即座にコンテンツを表示するストレスフリーな設計です。
-
 ### 3. ダイナミックなドキュメント (Dynamic Documentation)
 
 - **構成図プレビュー**: プロジェクト詳細ページでは、`public/projects/` 配下の自己完結型 HTML（インライン SVG / スタイル）を iframe で表示。クリックでモーダルを開き、拡大表示して図を操作できます。
