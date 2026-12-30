@@ -372,6 +372,8 @@ export const DOUBLE_TAP_PX = 36;
 export const SWIPE_MAX_MS = 380;
 export const SWIPE_MIN_PX = 36;
 export const SWIPE_MIN_SPEED = 0.3; // px/ms
+/** 離す前にこれより長く止まっていたら、払ったのではなく「置いた」（ms） */
+export const SWIPE_MAX_REST_MS = 80;
 
 export type ReleaseKind =
   "tap" | "swipeUp" | "swipeDown" | "swipeLeft" | "swipeRight" | "drag";
@@ -396,6 +398,22 @@ export function classifyRelease(
     return x < 0 ? "swipeLeft" : "swipeRight";
   }
   return "drag";
+}
+
+/**
+ * 運んでいる途中で離したとき、素早く払った（フリック）ならその向き、置いたなら null。
+ * restMs は最後に動いてから離すまでの時間。マウスのドラッグは速くても必ず運ぶ
+ */
+export function flickOnRelease(
+  pointerType: string,
+  dx: number,
+  dy: number,
+  durationMs: number,
+  restMs: number,
+): Exclude<ReleaseKind, "tap" | "drag"> | null {
+  if (pointerType === "mouse" || !(restMs <= SWIPE_MAX_REST_MS)) return null;
+  const kind = classifyRelease(dx, dy, durationMs);
+  return kind === "tap" || kind === "drag" ? null : kind;
 }
 
 /** 2 回のタップがダブルタップか */

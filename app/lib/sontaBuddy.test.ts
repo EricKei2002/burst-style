@@ -13,6 +13,11 @@ import {
   buddySleepPose,
   buddySpots,
   classifyRelease,
+  flickOnRelease,
+  SWIPE_MAX_MS,
+  SWIPE_MAX_REST_MS,
+  SWIPE_MIN_PX,
+  SWIPE_MIN_SPEED,
   clampZoom,
   BUDDY_ZOOM_MAX,
   BUDDY_ZOOM_MIN,
@@ -152,6 +157,31 @@ function testGestures() {
   assert.equal(clampZoom(1.3), 1.3);
 }
 
+function testFlickOnRelease() {
+  assert.equal(flickOnRelease("touch", 0, -80, 150, 10), "swipeUp");
+  assert.equal(flickOnRelease("touch", 0, 80, 150, 10), "swipeDown");
+  assert.equal(flickOnRelease("touch", -80, 0, 150, 10), "swipeLeft");
+  assert.equal(flickOnRelease("pen", 80, 0, 150, 10), "swipeRight");
+  // 境界：時間・距離・速さ・離す前の静止
+  const ms = SWIPE_MAX_MS;
+  const rest = SWIPE_MAX_REST_MS;
+  assert.equal(flickOnRelease("touch", 200, 0, ms, rest), "swipeRight");
+  assert.equal(flickOnRelease("touch", 200, 0, ms + 1, 10), null);
+  assert.equal(flickOnRelease("touch", 200, 0, ms, rest + 1), null);
+  assert.equal(flickOnRelease("touch", SWIPE_MIN_PX, 0, 100, 10), "swipeRight");
+  assert.equal(flickOnRelease("touch", SWIPE_MIN_PX - 1, 0, 100, 10), null);
+  assert.equal(
+    flickOnRelease("touch", SWIPE_MIN_SPEED * 300 - 1, 0, 300, 10),
+    null,
+  );
+  // ゆっくり動かした・押した所へ戻した → 置く
+  assert.equal(flickOnRelease("touch", 120, 0, 900, 10), null);
+  assert.equal(flickOnRelease("touch", 3, 3, 200, 10), null);
+  // マウスのドラッグは、速くても運ぶ
+  assert.equal(flickOnRelease("mouse", 0, -200, 150, 0), null);
+  assert.equal(flickOnRelease("touch", NaN, NaN, NaN, NaN), null);
+}
+
 function testIdleMotion() {
   assert.equal(lookAroundYaw(0), 0);
   assert.equal(lookAroundYaw(LOOK_AROUND_S), 0);
@@ -269,6 +299,7 @@ testReducedMotionKeepsOnlySmallMoves();
 testSleepPose();
 testTapActionsAvoidRepeats();
 testGestures();
+testFlickOnRelease();
 testIdleMotion();
 testSizes();
 testSpots();
