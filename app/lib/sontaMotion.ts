@@ -3,7 +3,7 @@
  * three を読み込まないので、テストやサーバー側からも安全に import できる。
  */
 
-/** 作品ページとトップの宇宙背景で共用する GLB（public/models） */
+/** 作品ページと全ページ常駐の Sontaくんで共用する GLB（public/models） */
 export const SONTA_GLB_URL = "/models/sonta_v3.glb";
 
 /** GLB に入っているアニメーション名 */

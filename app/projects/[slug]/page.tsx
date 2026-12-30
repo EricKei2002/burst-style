@@ -75,7 +75,7 @@ export default async function ProjectPage({
     <>
       <ProjectIntro />
       <article className="min-h-screen px-3 pt-24 pb-16 sm:px-6 lg:px-8">
-        {/* 惑星の空の上でも本文の AA を保つ、ほぼ不透明の計器盤 */}
+        {/* 本文のまとまり。背景は敷かず、惑星の空の上でも読めるよう文字の影を付ける */}
         <div className="instrument-panel mx-auto max-w-4xl p-5 sm:p-8">
           <BackButton />
           <header className="mb-12">
