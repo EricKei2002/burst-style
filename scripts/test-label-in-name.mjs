@@ -5,7 +5,6 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { chromium } from "playwright";
 
-// cspell:ignore labelledby
 const BASE = process.env.BASE_URL || "http://localhost:3000";
 const AXE = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const RULE = "label-content-name-mismatch";

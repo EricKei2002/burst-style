@@ -1,6 +1,7 @@
 {
   "version": "0.2",
   "language": "en",
+  "useGitignore": true,
   "ignorePaths": [".cursor/**", "scripts/blender/*.py"],
   "dictionaryDefinitions": [
     {
@@ -11,17 +12,12 @@
   ],
   "dictionaries": ["project-words"],
   "words": [
-    "GSAP",
     "gsap",
     "Hakuba",
-    "hakuba",
     "Niseko",
-    "niseko",
     "marsidev",
-    "drei",
     "lightningcss",
     "sonta",
-    "Sonta",
     "sontakun",
     "Sontaku",
     "Supabase",
