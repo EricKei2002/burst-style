@@ -26,6 +26,7 @@ import {
   buddySpots,
   clampFeet,
   classifyRelease,
+  flickOnRelease,
   clampZoom,
   homeSpot,
   isDoubleTap,
@@ -928,7 +929,7 @@ function BuddyActor({
  *   スクロールやページ移動で場所がふさがれたら、近くの空き場所へ漂って移る。
  *   スマホの長い文章などで空きが無ければ、固定の部品（ヘッダー・下タブ・計器）だけ避けて隅に立つ
  * - 触れるのはモデルの上だけ（当たり判定の楕円）。ほかは pointer-events:none で、ページの操作・スクロールを妨げない
- *   - ドラッグ：運ぶ（離すと着地する）／ホイール・ピンチ：拡大縮小
+ *   - ドラッグ：運ぶ（離すと着地する。指・ペンで素早く払ったときはスワイプ）／ホイール・ピンチ：拡大縮小
  *   - Shift＋ドラッグ：回す（離すと慣性で回り、少しして正面へ戻る）／2 本指のひねり：回す
  *   - タップ（クリック）：ジャンプ・手を振る・びっくり・回転・サムズアップ・お辞儀のどれか
  *   - ダブルタップ：宙返り／長押し：ダンス／スワイプ：上＝大ジャンプ・下＝お辞儀・左右＝その向きに回転
@@ -1235,6 +1236,24 @@ export default function SontaBuddy() {
         return;
       }
       if (g.carrying) {
+        const flick =
+          e.type === "pointercancel"
+            ? null
+            : flickOnRelease(
+                e.pointerType,
+                e.clientX - g.startX,
+                e.clientY - g.startY,
+                e.timeStamp - g.at,
+                e.timeStamp - g.lastT,
+              );
+        if (flick) {
+          // 払った：指についてきたぶんは元の場所へ漂って戻り、リアクションを見せる
+          ctl.target = { x: g.feetX, y: g.feetY };
+          ctl.moveMode = "float";
+          ctl.moveSpeed = WALK_SPEED_HEIGHTS * ctl.baseH * 3;
+          startAction(ctl, actionForGesture(flick));
+          return;
+        }
         // 置いた：着地して、少しの間はそこにいる
         ctl.droppedAt = performance.now();
         ctl.idleIn = 4 + Math.random() * 3;
@@ -1268,7 +1287,7 @@ export default function SontaBuddy() {
           );
         }
       } else if (kind !== "drag") {
-        // スワイプ：回したぶんは戻して、リアクションを見せる
+        // Shift＋素早いドラッグもスワイプ：回したぶんは戻して、リアクションを見せる
         ctl.yawVel = 0;
         ctl.sinceRelease = SPRING_DELAY_S;
         startAction(ctl, actionForGesture(kind));
